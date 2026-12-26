@@ -1,0 +1,2390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SMART DESIGN — AI Image to Vector Converter</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
+
+    :root {
+      --maroon: #881337;
+      --maroon-dark: #6b0f2b;
+      --maroon-soft: #fff1f2;
+      --charcoal: #18181b;
+      --muted: #52525b;
+      --surface: #f4f4f5;
+    }
+
+    * { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    body {
+      background: #ffffff;
+      color: var(--charcoal);
+      overflow-x: hidden;
+    }
+    .font-mono-code { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
+
+    .bg-checker {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(45deg, #e4e4e7 25%, transparent 25%),
+        linear-gradient(-45deg, #e4e4e7 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e4e4e7 75%),
+        linear-gradient(-45deg, transparent 75%, #e4e4e7 75%);
+      background-size: 18px 18px;
+      background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+    }
+    .bg-checker-dark {
+      background-color: #18181b;
+      background-image:
+        linear-gradient(45deg, #27272a 25%, transparent 25%),
+        linear-gradient(-45deg, #27272a 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #27272a 75%),
+        linear-gradient(-45deg, transparent 75%, #27272a 75%);
+      background-size: 18px 18px;
+      background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+    }
+    .pixelated { image-rendering: pixelated; image-rendering: crisp-edges; }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      background: #e4e4e7;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: var(--maroon);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(24, 24, 27, 0.3);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: var(--maroon);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(24, 24, 27, 0.3);
+      cursor: pointer;
+    }
+
+    .btn-maroon {
+      background-color: var(--maroon);
+      color: #ffffff;
+    }
+    .btn-maroon:hover { background-color: var(--maroon-dark); }
+    .text-maroon { color: var(--maroon); }
+    .border-maroon { border-color: var(--maroon); }
+    .bg-maroon-soft { background-color: var(--maroon-soft); }
+
+    .drop-active {
+      border-color: var(--maroon) !important;
+      background-color: #fff1f2 !important;
+    }
+    .split-handle { touch-action: none; user-select: none; cursor: ew-resize; }
+    .page-section { display: none; }
+    .page-section.active { display: block; }
+  </style>
+  <!-- Google AdSense Verification (uncomment & replace publisher ID after approval)
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+  -->
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif,image/tiff" class="hidden" />
+  <input id="batchFileInput" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif,image/tiff" multiple class="hidden" />
+  <input id="bgFileInput" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif" class="hidden" />
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-zinc-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <button type="button" data-page="home" class="nav-link flex items-center gap-2.5 shrink-0">
+        <div class="w-9 h-9 rounded-lg btn-maroon flex items-center justify-center shadow-sm">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/>
+            <path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>
+          </svg>
+        </div>
+        <div class="text-left leading-none">
+          <div class="font-black text-zinc-900 tracking-tight text-lg">SMART DESIGN</div>
+          <div class="text-[9px] font-bold uppercase tracking-[0.2em] text-maroon mt-0.5">AI Vector Engine</div>
+        </div>
+      </button>
+
+      <nav class="hidden lg:flex items-center gap-5 text-sm font-medium text-zinc-700">
+        <button data-page="home" class="nav-link hover:text-maroon transition-colors text-maroon font-semibold">Home</button>
+        <button data-page="studio" class="nav-link hover:text-maroon transition-colors">Image to Vector</button>
+        <button data-page="enhancer" class="nav-link hover:text-maroon transition-colors">AI Enhancer</button>
+        <button data-page="bg-remover" class="nav-link hover:text-maroon transition-colors">BG Remover</button>
+        <button data-page="batch" class="nav-link hover:text-maroon transition-colors">Batch</button>
+        <button data-page="pricing" class="nav-link hover:text-maroon transition-colors">Pricing</button>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button data-page="account" class="nav-link hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-700 border border-zinc-200 hover:bg-zinc-50">
+          <i data-lucide="user" class="w-3.5 h-3.5"></i>
+          <span id="navAccountLabel">Login</span>
+        </button>
+        <button id="topUploadBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold btn-maroon shadow-sm transition-colors">
+          <i data-lucide="upload" class="w-4 h-4"></i>
+          <span>Upload Image</span>
+        </button>
+        <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-lg border border-zinc-200 text-zinc-700">
+          <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile nav drawer -->
+    <div id="mobileMenu" class="hidden lg:hidden border-t border-zinc-200 bg-white px-4 py-3 space-y-1">
+      <button data-page="home" class="nav-link block w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-zinc-100">Home</button>
+      <button data-page="studio" class="nav-link block w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-zinc-100">Image to Vector</button>
+      <button data-page="enhancer" class="nav-link block w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-zinc-100">AI Image Enhancer</button>
+      <button data-page="bg-remover" class="nav-link block w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-zinc-100">Background Remover</button>
+      <button data-page="batch" class="nav-link block w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-zinc-100">Batch Vectorizer</button>
+      <button data-page="pricing" class="nav-link block w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-zinc-100">Pricing</button>
+      <button data-page="account" class="nav-link block w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-zinc-100">My Account</button>
+      <button data-page="admin" class="nav-link block w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-zinc-100">Admin Panel</button>
+    </div>
+  </header>
+
+  <main class="flex-1">
+
+    <!-- ==================== PAGE 1: HOME ==================== -->
+    <section id="page-home" class="page-section active">
+      <div class="bg-gradient-to-b from-white via-zinc-50 to-zinc-100/70 border-b border-zinc-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+          <div class="grid lg:grid-cols-12 gap-10 items-center">
+            <div class="lg:col-span-6 space-y-5">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-maroon-soft border border-rose-200 text-maroon text-xs font-bold tracking-wide">
+                <span class="w-2 h-2 rounded-full bg-[#881337]"></span>
+                REAL VECTOR TRACING • SVG • PDF • EPS • DXF
+              </div>
+              <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-zinc-900 leading-[1.08]">
+                TURN ANY IMAGE INTO A <span class="text-maroon">CLEAN, SHARP VECTOR</span>
+              </h1>
+              <p class="text-base sm:text-lg text-zinc-600 leading-relaxed max-w-xl">
+                AI-powered restoration and automatic vectorization. Transform small, blurry and low-resolution images into professional editable vector artwork with unlimited automatic colour preservation.
+              </p>
+              <div class="flex flex-wrap gap-3 pt-1">
+                <button id="heroUploadBtn" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold btn-maroon shadow-md transition-all">
+                  <i data-lucide="image-plus" class="w-4 h-4"></i>
+                  Upload Image
+                </button>
+                <button data-page="studio" class="nav-link inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold text-zinc-800 bg-white border border-zinc-300 hover:bg-zinc-50 transition-all">
+                  <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+                  Open Vector Editor
+                </button>
+              </div>
+              <p class="text-xs text-zinc-500">
+                Supports JPG, PNG, TIFF, BMP, WEBP, GIF • Paste anytime with <kbd class="px-1.5 py-0.5 bg-zinc-200 rounded font-semibold text-zinc-800">Ctrl+V</kbd> • Runs live in-browser; full Python/OpenCV/VTracer backend included in source package.
+              </p>
+            </div>
+
+            <div class="lg:col-span-6">
+              <div id="heroDropzone" class="rounded-2xl border-2 border-dashed border-zinc-300 bg-white p-7 text-center shadow-sm hover:border-maroon transition-all cursor-pointer">
+                <div class="mx-auto w-14 h-14 rounded-2xl bg-maroon-soft border border-rose-200 flex items-center justify-center text-maroon mb-4">
+                  <i data-lucide="cloud-upload" class="w-7 h-7"></i>
+                </div>
+                <h2 class="text-lg font-bold text-zinc-900">Drag &amp; drop artwork here to restore &amp; vectorize</h2>
+                <p class="text-sm text-zinc-500 mt-1 mb-5">Logos, blurred scans, screen-print separations, stickers &amp; labels</p>
+                <button type="button" id="dropzoneBtn" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-semibold">
+                  <i data-lucide="folder-open" class="w-4 h-4"></i>
+                  Browse Files
+                </button>
+                <div class="mt-6 pt-5 border-t border-zinc-100">
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-3">Quick-Test Built-In Artwork</div>
+                  <div id="heroSamples" class="grid grid-cols-4 gap-2.5"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Features & Printing Use Cases -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-14">
+        <div>
+          <div class="text-center max-w-2xl mx-auto mb-10">
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-zinc-900">Built for Designers, Printers &amp; Sticker Makers</h2>
+            <p class="text-zinc-600 mt-2">Real multi-stage image analysis, restoration, corner-preserving Bézier tracing, and production-ready exports.</p>
+          </div>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div class="rounded-xl bg-zinc-50 border border-zinc-200 p-5">
+              <div class="w-10 h-10 rounded-lg bg-maroon-soft text-maroon flex items-center justify-center mb-3"><i data-lucide="sparkles" class="w-5 h-5"></i></div>
+              <h3 class="font-bold text-zinc-900">Image Cleaning &amp; Analysis</h3>
+              <p class="text-sm text-zinc-600 mt-1">Measures blur/sharpness, denoises compression artifacts, boosts contrast, and sharpens edges before tracing.</p>
+            </div>
+            <div class="rounded-xl bg-zinc-50 border border-zinc-200 p-5">
+              <div class="w-10 h-10 rounded-lg bg-maroon-soft text-maroon flex items-center justify-center mb-3"><i data-lucide="pen-tool" class="w-5 h-5"></i></div>
+              <h3 class="font-bold text-zinc-900">Precision Bézier Geometry</h3>
+              <p class="text-sm text-zinc-600 mt-1">Keeps 90° corners and long straight borders razor-sharp while smoothing true curves into editable paths.</p>
+            </div>
+            <div class="rounded-xl bg-zinc-50 border border-zinc-200 p-5">
+              <div class="w-10 h-10 rounded-lg bg-maroon-soft text-maroon flex items-center justify-center mb-3"><i data-lucide="scissors" class="w-5 h-5"></i></div>
+              <h3 class="font-bold text-zinc-900">Die-Cut &amp; White Ink Layers</h3>
+              <p class="text-sm text-zinc-600 mt-1">Generate sticker contour-cut paths, spot-color separations, and white-ink underbase previews for print shops.</p>
+            </div>
+            <div class="rounded-xl bg-zinc-50 border border-zinc-200 p-5">
+              <div class="w-10 h-10 rounded-lg bg-maroon-soft text-maroon flex items-center justify-center mb-3"><i data-lucide="file-output" class="w-5 h-5"></i></div>
+              <h3 class="font-bold text-zinc-900">CorelDRAW &amp; CAD Ready</h3>
+              <p class="text-sm text-zinc-600 mt-1">Export real vector SVG, EPS, and DXF plus high-resolution 300/600/1200 DPI transparent PNGs.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- How it works pipeline -->
+        <div class="rounded-2xl bg-zinc-900 text-white p-8 lg:p-10">
+          <h2 class="text-xl sm:text-2xl font-extrabold mb-6">End-to-End Processing Pipeline</h2>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
+            <div class="rounded-xl bg-zinc-800 border border-zinc-700 p-3.5"><span class="text-rose-400 font-bold">01</span><div class="font-bold mt-1">Upload</div><div class="text-zinc-400 mt-0.5">Drag, paste or multi-select</div></div>
+            <div class="rounded-xl bg-zinc-800 border border-zinc-700 p-3.5"><span class="text-rose-400 font-bold">02</span><div class="font-bold mt-1">Analyze</div><div class="text-zinc-400 mt-0.5">Blur, noise &amp; palette scan</div></div>
+            <div class="rounded-xl bg-zinc-800 border border-zinc-700 p-3.5"><span class="text-rose-400 font-bold">03</span><div class="font-bold mt-1">Restore</div><div class="text-zinc-400 mt-0.5">Denoise, contrast &amp; sharpen</div></div>
+            <div class="rounded-xl bg-zinc-800 border border-zinc-700 p-3.5"><span class="text-rose-400 font-bold">04</span><div class="font-bold mt-1">Trace</div><div class="text-zinc-400 mt-0.5">Contours &amp; hole cutouts</div></div>
+            <div class="rounded-xl bg-zinc-800 border border-zinc-700 p-3.5"><span class="text-rose-400 font-bold">05</span><div class="font-bold mt-1">Edit</div><div class="text-zinc-400 mt-0.5">Recolor, layers &amp; die-cut</div></div>
+            <div class="rounded-xl bg-zinc-800 border border-zinc-700 p-3.5"><span class="text-rose-400 font-bold">06</span><div class="font-bold mt-1">Export</div><div class="text-zinc-400 mt-0.5">SVG, EPS, DXF, PDF, PNG</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AdSense Safe Banner Slot (Below Content / Away from Upload & Download Buttons) -->
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-10">
+        <div class="rounded-xl border border-dashed border-zinc-300 bg-zinc-50 py-5 px-4 text-center text-[11px] text-zinc-400">
+          <!-- Replace this placeholder with your Google AdSense <ins class="adsbygoogle"> responsive unit after approval -->
+          Advertisement Space (Google AdSense Responsive Unit)
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2: IMAGE TO VECTOR STUDIO ==================== -->
+    <section id="page-studio" class="page-section bg-zinc-50 py-6">
+      <div class="max-w-[1440px] mx-auto px-3 sm:px-6">
+        <!-- Studio Top Toolbar -->
+        <div class="bg-white border border-zinc-200 rounded-t-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1 bg-zinc-100 p-1 rounded-xl">
+            <button data-view="split" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-zinc-900 shadow-sm">Before / After</button>
+            <button data-view="side" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-600 hover:text-zinc-900">Side-by-Side</button>
+            <button data-view="vector" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-600 hover:text-zinc-900">Vector</button>
+            <button data-view="raster" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-600 hover:text-zinc-900">Original</button>
+            <button data-view="wireframe" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-600 hover:text-zinc-900 inline-flex items-center gap-1"><i data-lucide="pen-tool" class="w-3.5 h-3.5"></i>Outline</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Undo / Redo -->
+            <button id="undoBtn" class="p-1.5 rounded-lg border border-zinc-200 hover:bg-zinc-100 text-zinc-700 disabled:opacity-40" title="Undo" disabled><i data-lucide="undo-2" class="w-4 h-4"></i></button>
+            <button id="redoBtn" class="p-1.5 rounded-lg border border-zinc-200 hover:bg-zinc-100 text-zinc-700 disabled:opacity-40" title="Redo" disabled><i data-lucide="redo-2" class="w-4 h-4"></i></button>
+            <button id="rotateBtn" class="p-1.5 rounded-lg border border-zinc-200 hover:bg-zinc-100 text-zinc-700" title="Rotate 90°"><i data-lucide="rotate-cw" class="w-4 h-4"></i></button>
+
+            <div class="h-5 w-px bg-zinc-200"></div>
+
+            <!-- Background -->
+            <div class="flex items-center gap-1 bg-zinc-100 p-1 rounded-lg">
+              <button data-bg="checker" class="bg-btn w-5 h-5 rounded bg-checker border-2 border-[#881337]" title="Checkerboard"></button>
+              <button data-bg="white" class="bg-btn w-5 h-5 rounded bg-white border border-zinc-300" title="White"></button>
+              <button data-bg="dark" class="bg-btn w-5 h-5 rounded bg-zinc-900 border border-zinc-700" title="Charcoal"></button>
+              <button data-bg="checker-dark" class="bg-btn w-5 h-5 rounded bg-checker-dark border border-zinc-700" title="Dark Checker"></button>
+            </div>
+
+            <div class="h-5 w-px bg-zinc-200"></div>
+
+            <!-- Zoom -->
+            <button id="zoomOutBtn" class="p-1.5 rounded-lg hover:bg-zinc-100 text-zinc-700" title="Zoom Out"><i data-lucide="zoom-out" class="w-4 h-4"></i></button>
+            <span id="zoomLabel" class="text-xs font-bold text-zinc-800 w-11 text-center tabular-nums">100%</span>
+            <button id="zoomInBtn" class="p-1.5 rounded-lg hover:bg-zinc-100 text-zinc-700" title="Zoom In"><i data-lucide="zoom-in" class="w-4 h-4"></i></button>
+            <button id="zoomResetBtn" class="px-2 py-1 rounded-lg text-xs font-semibold text-zinc-600 hover:bg-zinc-100">Fit</button>
+          </div>
+        </div>
+
+        <!-- Workspace Body -->
+        <div class="grid lg:grid-cols-12 border-x border-b border-zinc-200 rounded-b-2xl bg-white overflow-hidden shadow-sm">
+          <!-- Left / Main Canvas -->
+          <div class="lg:col-span-8 xl:col-span-9 flex flex-col min-h-[460px] sm:min-h-[600px]">
+            <!-- Image Analysis Strip -->
+            <div class="bg-zinc-900 text-zinc-200 px-4 py-2 text-[11px] flex flex-wrap items-center justify-between gap-x-5 gap-y-1">
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <span><strong class="text-white">File:</strong> <span id="statName">Sample Emblem</span></span>
+                <span><strong class="text-white">Original:</strong> <span id="statDims" class="tabular-nums">—</span></span>
+                <span><strong class="text-white">Sharpness:</strong> <span id="statBlur" class="text-amber-300 tabular-nums">—</span></span>
+                <span><strong class="text-white">Noise:</strong> <span id="statNoise" class="tabular-nums">—</span></span>
+              </div>
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <span><strong class="text-white">Paths:</strong> <span id="statPaths" class="tabular-nums">—</span></span>
+                <span><strong class="text-white">Nodes:</strong> <span id="statNodes" class="tabular-nums">—</span></span>
+                <span><strong class="text-white">SVG:</strong> <span id="statSize" class="text-emerald-400 font-bold tabular-nums">—</span></span>
+                <span id="statTime" class="text-zinc-400 tabular-nums">— ms</span>
+              </div>
+            </div>
+
+            <div id="qcBanner" class="hidden px-4 py-1.5 text-[11px] font-semibold flex items-center justify-between gap-3 border-b">
+              <span id="qcMessage">Quality check passed</span>
+              <span id="qcBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase">OK</span>
+            </div>
+            <div id="canvasViewport" class="relative flex-1 bg-checker overflow-hidden flex items-center justify-center p-4 sm:p-8 select-none">
+              <div id="processingOverlay" class="hidden absolute inset-0 z-30 bg-white/80 backdrop-blur-[2px] flex items-center justify-center">
+                <div class="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-zinc-900 text-white text-sm font-semibold shadow-xl">
+                  <svg class="animate-spin h-4 w-4 text-rose-400" viewBox="0 0 24 24" fill="none">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                  </svg>
+                  Restoring image &amp; tracing Bézier curves...
+                </div>
+              </div>
+
+              <!-- Split / Single / Wireframe Stage -->
+              <div id="singleStage" class="relative w-full max-w-[620px] aspect-square transition-transform duration-150 flex items-center justify-center">
+                <img id="rasterPreview" alt="Original raster" class="w-full h-full object-contain pixelated pointer-events-none" />
+                <div id="vectorClip" class="absolute inset-0 overflow-hidden pointer-events-none">
+                  <div id="vectorContainer" class="w-full h-full flex items-center justify-center"></div>
+                </div>
+                <div id="splitHandle" class="split-handle absolute top-0 bottom-0 z-20 flex items-center justify-center" style="left:50%; transform:translateX(-50%);">
+                  <div class="w-0.5 h-full bg-[#881337] shadow-[0_0_8px_rgba(136,19,55,0.65)]"></div>
+                  <div class="absolute w-9 h-9 rounded-full btn-maroon border-2 border-white shadow-lg flex items-center justify-center">
+                    <i data-lucide="move-horizontal" class="w-4 h-4"></i>
+                  </div>
+                </div>
+                <div id="labelRaster" class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded bg-zinc-900/80 text-white text-[11px] font-semibold">Original Raster</div>
+                <div id="labelVector" class="absolute top-3 right-3 z-10 px-2.5 py-1 rounded btn-maroon text-[11px] font-semibold">SMART Vector</div>
+              </div>
+
+              <!-- Side-by-Side Stage -->
+              <div id="sideStage" class="hidden w-full grid grid-cols-1 sm:grid-cols-2 gap-4 items-center transition-transform duration-150">
+                <div class="relative border border-zinc-200 rounded-xl p-3 bg-white/60">
+                  <div class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-zinc-900/80 text-white text-[11px] font-semibold">Original Raster</div>
+                  <img id="sideRasterPreview" alt="Original raster" class="w-full aspect-square object-contain pixelated" />
+                </div>
+                <div class="relative border border-rose-200 rounded-xl p-3 bg-white/60">
+                  <div class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded btn-maroon text-[11px] font-semibold">Traced Vector</div>
+                  <div id="sideVectorContainer" class="w-full aspect-square flex items-center justify-center"></div>
+                </div>
+              </div>
+
+              <div id="studioDropHint" class="hidden absolute inset-4 rounded-xl border-2 border-dashed border-maroon bg-rose-50/90 z-40 flex items-center justify-center pointer-events-none">
+                <div class="text-center text-maroon">
+                  <i data-lucide="upload-cloud" class="w-10 h-10 mx-auto mb-2"></i>
+                  <p class="text-base font-bold">Drop image to restore &amp; vectorize</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Inspector Panel -->
+          <aside class="lg:col-span-4 xl:col-span-3 border-t lg:border-t-0 lg:border-l border-zinc-200 bg-white flex flex-col">
+            <!-- Panel Tabs -->
+            <div class="grid grid-cols-3 border-b border-zinc-200 text-xs font-bold">
+              <button data-tab="trace" class="panel-tab py-2.5 text-maroon border-b-2 border-[#881337] bg-rose-50/40">Trace &amp; AI</button>
+              <button data-tab="layers" class="panel-tab py-2.5 text-zinc-500 hover:text-zinc-900">Layers</button>
+              <button data-tab="print" class="panel-tab py-2.5 text-zinc-500 hover:text-zinc-900">Print / Cut</button>
+            </div>
+
+            <div class="p-4 space-y-4 flex-1 overflow-y-auto max-h-[540px]">
+              <!-- Tab 1: Trace & AI Restoration -->
+              <div id="tab-trace" class="space-y-4">
+                <!-- Unified One-Selection Auto Trace -->
+                <div class="rounded-xl bg-maroon-soft/70 border border-rose-200 p-3 space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <label for="optAutoQuality" class="text-[11px] font-extrabold uppercase tracking-wider text-maroon">Auto Trace Quality</label>
+                    <span class="text-[10px] font-semibold text-zinc-600">1-Click All Settings</span>
+                  </div>
+                  <select id="optAutoQuality" class="w-full px-2.5 py-2 rounded-lg border border-rose-300 bg-white text-xs font-bold text-zinc-900 focus:outline-none focus:ring-2 focus:ring-[#881337]">
+                    <option value="standard">Standard (Fast Preview)</option>
+                    <option value="high">High Quality (Clean Logos)</option>
+                    <option value="ultra" selected>Ultra Quality (Detail + Smooth)</option>
+                    <option value="maximum">Maximum Detail (Every Fine Line)</option>
+                  </select>
+                  <button id="autoTraceBtn" type="button" class="w-full py-2.5 px-3 rounded-lg btn-maroon text-xs font-extrabold tracking-wide flex items-center justify-center gap-1.5 shadow-sm transition-all">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                    AI AUTO TRACE
+                  </button>
+                  <label class="flex items-center justify-between text-[11px] font-semibold text-zinc-700 cursor-pointer pt-1">
+                    <span>AI Auto-Detect on Upload</span>
+                    <input id="optAutoOnUpload" type="checkbox" checked class="accent-[#881337] w-3.5 h-3.5" />
+                  </label>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1.5">Intelligent Tracing Mode (10)</label>
+                  <select id="optMode" class="w-full px-2.5 py-2 rounded-lg border border-zinc-300 bg-zinc-50 text-xs font-semibold text-zinc-900 focus:outline-none focus:ring-2 focus:ring-[#881337]">
+                    <option value="logo" selected>Logo Tracing</option>
+                    <option value="full_color">Multicolour Tracing</option>
+                    <option value="black_and_white">Black &amp; White Tracing</option>
+                    <option value="text">Text Tracing</option>
+                    <option value="illustration">Illustration Tracing</option>
+                    <option value="technical">Technical Drawing Tracing</option>
+                    <option value="line_art">Line Art Tracing</option>
+                    <option value="photo">Photograph Vectorization</option>
+                    <option value="industrial_label">Industrial Label Tracing</option>
+                    <option value="sticker">Sticker Artwork Tracing</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1.5">AI Restoration Level</label>
+                  <select id="optRestoreLevel" class="w-full px-2.5 py-2 rounded-lg border border-zinc-300 bg-zinc-50 text-xs font-semibold text-zinc-900 focus:outline-none focus:ring-2 focus:ring-[#881337]">
+                    <option value="off">None (Trace Original)</option>
+                    <option value="standard">Standard Restoration</option>
+                    <option value="high" selected>High Quality Restoration</option>
+                    <option value="ultra">Ultra Quality (Denoise + Sharpen)</option>
+                    <option value="maximum">Maximum Detail Recovery</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1.5">Trace Resolution</label>
+                  <select id="optTraceRes" class="w-full px-2.5 py-2 rounded-lg border border-zinc-300 bg-zinc-50 text-xs font-semibold text-zinc-900 focus:outline-none focus:ring-2 focus:ring-[#881337]">
+                    <option value="420">420 px (Fast Preview)</option>
+                    <option value="750">750 px (Balanced Detail)</option>
+                    <option value="1024">1024 px (High Detail)</option>
+                    <option value="1400" selected>1400 px (Ultra / Print)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1.5">Low-DPI Smart Upscale</label>
+                  <select id="optUpscale" class="w-full px-2.5 py-2 rounded-lg border border-zinc-300 bg-zinc-50 text-xs font-semibold text-zinc-900 focus:outline-none focus:ring-2 focus:ring-[#881337]">
+                    <option value="auto" selected>Auto (Upscale low-res up to 4×)</option>
+                    <option value="1">1× (No Upscale)</option>
+                    <option value="2">2× Super-Sample</option>
+                    <option value="3">3× High-Quality</option>
+                    <option value="4">4× Maximum Sharpness</option>
+                  </select>
+                </div>
+
+                <div class="rounded-lg bg-zinc-50 border border-zinc-200 p-2.5 space-y-2">
+                  <label class="flex items-center justify-between text-xs font-bold text-zinc-800 cursor-pointer">
+                    <span>Unlimited Auto Colours</span>
+                    <input id="optUnlimitedColors" type="checkbox" checked class="accent-[#881337] w-4 h-4" />
+                  </label>
+                  <div class="text-[10px] text-zinc-500">Preserves all meaningful original colours (no 2/3-colour limit). Turn off to limit manually:</div>
+                  <div id="manualColorWrap" class="opacity-50 pointer-events-none">
+                    <div class="flex justify-between text-xs mb-1"><span class="font-semibold text-zinc-700">Manual Colour Limit</span><span id="valColors" class="font-bold text-maroon tabular-nums">Auto</span></div>
+                    <input id="optColors" type="range" min="2" max="64" value="24" />
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs mb-1"><span class="font-semibold text-zinc-700">Detail / Path Accuracy</span><span id="valDetail" class="font-bold text-maroon tabular-nums">95%</span></div>
+                  <input id="optDetail" type="range" min="10" max="100" step="5" value="95" />
+                </div>
+                <div class="space-y-1.5">
+                  <button id="corelSmoothBtn" type="button" class="w-full py-2 px-3 rounded-lg bg-maroon-soft border border-rose-200 hover:bg-rose-100 text-maroon text-xs font-bold flex items-center justify-center gap-1.5 transition-colors">
+                    <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+                    Apply CorelDRAW-Style Ultra Smooth
+                  </button>
+                  <button id="resetSettingsBtn" type="button" class="w-full py-1.5 px-3 rounded-lg bg-white border border-zinc-300 hover:bg-zinc-100 text-zinc-800 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors" title="Reset all tracing, AI, and print settings">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    Reset All Settings
+                  </button>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs mb-1"><span class="font-semibold text-zinc-700">Smoothing (PowerTRACE)</span><span id="valSmooth" class="font-bold text-maroon tabular-nums">85%</span></div>
+                  <input id="optSmooth" type="range" min="0" max="100" step="5" value="85" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs mb-1"><span class="font-semibold text-zinc-700">Corner Smoothness</span><span id="valCornerSmooth" class="font-bold text-maroon tabular-nums">35%</span></div>
+                  <input id="optCornerSmooth" type="range" min="0" max="100" step="5" value="35" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs mb-1"><span class="font-semibold text-zinc-700">Speckle Filter (Min Area)</span><span id="valNoise" class="font-bold text-maroon tabular-nums">1 px</span></div>
+                  <input id="optNoise" type="range" min="1" max="80" value="1" />
+                </div>
+
+                <div class="pt-2 border-t border-zinc-100 space-y-2">
+                  <label class="flex items-center justify-between text-xs font-semibold text-zinc-700 cursor-pointer">
+                    <span>Auto Remove Background</span>
+                    <input id="optRemoveBg" type="checkbox" class="accent-[#881337] w-4 h-4" />
+                  </label>
+                  <label class="flex items-center justify-between text-xs font-semibold text-zinc-700 cursor-pointer">
+                    <span>Show Anchor Nodes (Outline)</span>
+                    <input id="optShowNodes" type="checkbox" checked class="accent-[#881337] w-4 h-4" />
+                  </label>
+                </div>
+              </div>
+
+              <!-- Tab 2: Editable Vector Layers -->
+              <div id="tab-layers" class="hidden space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold uppercase tracking-wider text-zinc-500">Palette Layers</span>
+                  <span class="text-[10px] text-zinc-400">Click swatch to recolor</span>
+                </div>
+                <div id="paletteList" class="space-y-1.5"></div>
+                <div class="pt-2 border-t border-zinc-100">
+                  <button id="deleteHiddenBtn" class="w-full py-2 rounded-lg border border-zinc-200 hover:bg-zinc-50 text-xs font-semibold text-zinc-700">
+                    Remove Hidden Layers Permanently
+                  </button>
+                </div>
+              </div>
+
+              <!-- Tab 3: Printing & Sticker Manufacturing -->
+              <div id="tab-print" class="hidden space-y-4">
+                <div class="rounded-lg bg-zinc-50 border border-zinc-200 p-3 text-xs text-zinc-600">
+                  Dedicated tools for sticker cutting, screen printing separations, and CorelDRAW-compatible exports.
+                </div>
+                <label class="flex items-center justify-between text-xs font-semibold text-zinc-700 cursor-pointer">
+                  <span>Generate Die-Cut Contour Path</span>
+                  <input id="optDieCut" type="checkbox" class="accent-[#881337] w-4 h-4" />
+                </label>
+                <div>
+                  <div class="flex justify-between text-xs mb-1"><span class="font-semibold text-zinc-700">Die-Cut Offset Margin</span><span id="valDieOffset" class="font-bold text-maroon tabular-nums">4 px</span></div>
+                  <input id="optDieOffset" type="range" min="1" max="16" value="4" />
+                </div>
+                <label class="flex items-center justify-between text-xs font-semibold text-zinc-700 cursor-pointer">
+                  <span>Add White Ink Underbase Layer</span>
+                  <input id="optWhiteInk" type="checkbox" class="accent-[#881337] w-4 h-4" />
+                </label>
+                <div>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Raster Export DPI</label>
+                  <select id="optDpi" class="w-full px-2.5 py-2 rounded-lg border border-zinc-300 bg-zinc-50 text-xs font-semibold">
+                    <option value="2">Standard (2×)</option>
+                    <option value="3" selected>300 DPI Print (3×)</option>
+                    <option value="4">600 DPI High-Res (4×)</option>
+                    <option value="6">1200 DPI Ultra (6×)</option>
+                  </select>
+                </div>
+                <div class="pt-2 border-t border-zinc-100">
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-2">Spot Color CMYK Preview</div>
+                  <div id="cmykPreviewList" class="space-y-1 text-[11px] font-mono-code text-zinc-700"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Export Actions -->
+            <div class="p-4 border-t border-zinc-200 bg-zinc-50 space-y-2">
+              <button id="downloadSvgBtn" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl btn-maroon text-sm font-bold shadow-sm">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                Download SVG
+              </button>
+              <div class="grid grid-cols-4 gap-1.5">
+                <button id="downloadEpsBtn" class="py-1.5 rounded-lg bg-white border border-zinc-300 hover:bg-zinc-100 text-[11px] font-bold text-zinc-800">EPS</button>
+                <button id="downloadDxfBtn" class="py-1.5 rounded-lg bg-white border border-zinc-300 hover:bg-zinc-100 text-[11px] font-bold text-zinc-800">DXF</button>
+                <button id="downloadPngBtn" class="py-1.5 rounded-lg bg-white border border-zinc-300 hover:bg-zinc-100 text-[11px] font-bold text-zinc-800">PNG</button>
+                <button id="copySvgBtn" class="py-1.5 rounded-lg bg-white border border-zinc-300 hover:bg-zinc-100 text-[11px] font-bold text-zinc-800">Code</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 3: AI IMAGE ENHANCER ==================== -->
+    <section id="page-enhancer" class="page-section py-10">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-zinc-900">AI Image Enhancer</h1>
+            <p class="text-sm text-zinc-600 mt-1">Denoise, recover contrast, and sharpen blurry raster artwork before vectorizing.</p>
+          </div>
+          <button id="enhUploadBtn" class="px-4 py-2.5 rounded-xl btn-maroon text-sm font-bold inline-flex items-center gap-2"><i data-lucide="upload" class="w-4 h-4"></i>Load Image</button>
+        </div>
+        <div class="grid md:grid-cols-2 gap-6 bg-zinc-50 border border-zinc-200 rounded-2xl p-5">
+          <div>
+            <div class="text-xs font-bold uppercase text-zinc-500 mb-2">Original Input</div>
+            <div class="bg-checker rounded-xl border border-zinc-200 p-3 aspect-square flex items-center justify-center">
+              <canvas id="enhOrigCanvas" class="max-w-full max-h-full object-contain"></canvas>
+            </div>
+          </div>
+          <div>
+            <div class="text-xs font-bold uppercase text-maroon mb-2">Enhanced Output</div>
+            <div class="bg-checker rounded-xl border border-rose-200 p-3 aspect-square flex items-center justify-center">
+              <canvas id="enhOutCanvas" class="max-w-full max-h-full object-contain"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button id="enhSendToStudioBtn" class="px-5 py-2.5 rounded-xl btn-maroon text-sm font-bold">Send to Vector Studio →</button>
+          <button id="enhDownloadBtn" class="px-5 py-2.5 rounded-xl border border-zinc-300 bg-white hover:bg-zinc-50 text-sm font-bold">Download Enhanced PNG</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 4: BACKGROUND REMOVER ==================== -->
+    <section id="page-bg-remover" class="page-section py-10">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-zinc-900">Background Remover</h1>
+            <p class="text-sm text-zinc-600 mt-1">Automatically detects corner background colour and strips it cleanly with adjustable tolerance.</p>
+          </div>
+          <button id="bgUploadBtn" class="px-4 py-2.5 rounded-xl btn-maroon text-sm font-bold inline-flex items-center gap-2"><i data-lucide="upload" class="w-4 h-4"></i>Upload Image</button>
+        </div>
+        <div class="bg-white border border-zinc-200 rounded-2xl p-5 space-y-4">
+          <div class="max-w-sm">
+            <div class="flex justify-between text-xs mb-1"><span class="font-bold text-zinc-700">Colour Tolerance</span><span id="bgTolVal" class="font-bold text-maroon">36</span></div>
+            <input id="bgTolRange" type="range" min="5" max="120" value="36" />
+          </div>
+          <div class="bg-checker rounded-xl border border-zinc-200 p-4 min-h-[300px] flex items-center justify-center">
+            <canvas id="bgOutCanvas" class="max-w-full max-h-[360px] object-contain"></canvas>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <button id="bgDownloadBtn" class="px-5 py-2.5 rounded-xl btn-maroon text-sm font-bold">Download Transparent PNG</button>
+            <button id="bgTraceBtn" class="px-5 py-2.5 rounded-xl border border-zinc-300 bg-white hover:bg-zinc-50 text-sm font-bold">Trace Without Background →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 5: BATCH VECTORIZER ==================== -->
+    <section id="page-batch" class="page-section py-10">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-zinc-900">Batch Vectorizer</h1>
+            <p class="text-sm text-zinc-600 mt-1">Queue multiple logos or artwork files and trace every file into an editable SVG sequentially.</p>
+          </div>
+          <div class="flex gap-2">
+            <button id="batchPickBtn" class="px-4 py-2.5 rounded-xl border border-zinc-300 bg-white hover:bg-zinc-50 text-sm font-bold">Add Images</button>
+            <button id="batchRunBtn" class="px-4 py-2.5 rounded-xl btn-maroon text-sm font-bold">Run Queue</button>
+          </div>
+        </div>
+        <div id="batchList" class="rounded-2xl border border-zinc-200 bg-zinc-50 p-6 text-center text-sm text-zinc-500">
+          No images queued yet. Click <strong>Add Images</strong> to load multiple PNG, JPG, or WebP files.
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 6: PRICING ==================== -->
+    <section id="page-pricing" class="page-section py-12 bg-zinc-50">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="text-center max-w-2xl mx-auto mb-8">
+          <h1 class="text-3xl font-extrabold text-zinc-900">Simple, Transparent Pricing</h1>
+          <p class="text-zinc-600 mt-2">Pay in INR via Razorpay or internationally via Stripe in the production deployment.</p>
+          <div class="inline-flex mt-4 bg-white border border-zinc-200 rounded-xl p-1">
+            <button data-cur="INR" class="cur-btn px-4 py-1.5 rounded-lg text-xs font-bold btn-maroon">INR (₹ Razorpay)</button>
+            <button data-cur="USD" class="cur-btn px-4 py-1.5 rounded-lg text-xs font-bold text-zinc-600">USD ($ Stripe)</button>
+          </div>
+        </div>
+        <div id="pricingGrid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 7: MY ACCOUNT & HISTORY ==================== -->
+    <section id="page-account" class="page-section py-10">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-zinc-900">My Account &amp; Conversion History</h1>
+            <p class="text-sm text-zinc-600 mt-1">Session account state &amp; live conversion log (PostgreSQL-backed in full-stack package).</p>
+          </div>
+          <button data-page="admin" class="nav-link px-4 py-2 rounded-lg border border-zinc-300 text-xs font-bold text-zinc-700 hover:bg-zinc-50">Open Admin Panel</button>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-5">
+          <div class="rounded-2xl border border-zinc-200 bg-zinc-50 p-5 space-y-3">
+            <h2 class="font-bold text-zinc-900">Quick Sign In (Demo)</h2>
+            <input id="accEmail" type="email" placeholder="you@company.com" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-sm bg-white" />
+            <input id="accName" type="text" placeholder="Your name" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-sm bg-white" />
+            <button id="accSaveBtn" class="w-full py-2 rounded-lg btn-maroon text-sm font-bold">Save Session Profile</button>
+            <div id="accStatus" class="text-xs text-zinc-500">Not signed in yet.</div>
+          </div>
+
+          <div class="md:col-span-2 rounded-2xl border border-zinc-200 bg-white overflow-hidden">
+            <div class="px-5 py-3 border-b border-zinc-200 bg-zinc-50 font-bold text-sm text-zinc-900">Recent Conversions</div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-zinc-50 border-b border-zinc-200 text-zinc-500 uppercase">
+                  <tr><th class="px-4 py-2.5">File</th><th class="px-4 py-2.5">Mode</th><th class="px-4 py-2.5">Paths</th><th class="px-4 py-2.5">SVG Size</th><th class="px-4 py-2.5">Time</th></tr>
+                </thead>
+                <tbody id="historyTableBody" class="divide-y divide-zinc-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 8: ADMIN PANEL ==================== -->
+    <section id="page-admin" class="page-section py-10 bg-zinc-50">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-zinc-900">Admin Panel</h1>
+            <p class="text-sm text-zinc-600 mt-1">Monitor session metrics, configure upload limits, and review backend architecture status.</p>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-maroon-soft text-maroon text-xs font-bold">Local Preview Metrics</span>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="rounded-xl bg-white border border-zinc-200 p-5"><div class="text-xs text-zinc-500 font-semibold">Conversions This Session</div><div id="admTotal" class="text-3xl font-black text-zinc-900 mt-1 tabular-nums">0</div></div>
+          <div class="rounded-xl bg-white border border-zinc-200 p-5"><div class="text-xs text-zinc-500 font-semibold">Active Engine</div><div class="text-lg font-extrabold text-maroon mt-2">Client Bézier v2</div></div>
+          <div class="rounded-xl bg-white border border-zinc-200 p-5"><div class="text-xs text-zinc-500 font-semibold">Max Upload Limit</div><div class="text-3xl font-black text-zinc-900 mt-1">25 MB</div></div>
+          <div class="rounded-xl bg-white border border-zinc-200 p-5"><div class="text-xs text-zinc-500 font-semibold">Backend Package</div><div class="text-lg font-extrabold text-emerald-700 mt-2">FastAPI + OpenCV</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 9: INFO / HELP / CONTACT / LEGAL ==================== -->
+    <section id="page-info" class="page-section py-12">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 space-y-6">
+        <h1 id="infoTitle" class="text-3xl font-extrabold text-zinc-900">Help Centre</h1>
+        <div id="infoBody" class="prose prose-zinc max-w-none text-sm text-zinc-700 leading-relaxed space-y-4"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-zinc-900 text-zinc-400 border-t border-zinc-800 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
+      <div class="font-bold text-white tracking-wide">SMART DESIGN <span class="text-rose-400 font-semibold ml-1">— AI Image to Vector Converter</span></div>
+      <div class="flex flex-wrap items-center gap-4">
+        <button data-info="help" class="hover:text-white">Help Centre</button>
+        <button data-info="contact" class="hover:text-white">Contact Us</button>
+        <button data-info="privacy" class="hover:text-white">Privacy Policy</button>
+        <button data-info="terms" class="hover:text-white">Terms &amp; Conditions</button>
+        <button data-page="admin" class="nav-link hover:text-white">Admin</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- SVG Code Modal -->
+  <div id="codeModal" class="hidden fixed inset-0 z-50 bg-zinc-950/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-zinc-200 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-zinc-900">Generated Vector SVG Code</h3>
+          <p id="modalMeta" class="text-xs text-zinc-500">—</p>
+        </div>
+        <button id="closeCodeModal" class="p-1.5 rounded-lg hover:bg-zinc-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-4 bg-zinc-950 overflow-auto flex-1">
+        <pre id="svgCodeOutput" class="font-mono-code text-xs text-emerald-300 whitespace-pre-wrap break-all"></pre>
+      </div>
+      <div class="px-5 py-3 border-t border-zinc-200 bg-zinc-50 flex justify-end gap-2">
+        <button id="modalCopyBtn" class="px-4 py-2 rounded-lg bg-zinc-900 text-white text-xs font-bold">Copy Code</button>
+        <button id="modalDownloadBtn" class="px-4 py-2 rounded-lg btn-maroon text-xs font-bold">Download .svg</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-zinc-900 text-white text-xs font-semibold shadow-xl flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastMsg">Done</span>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    const state = {
+      sourceName: 'Emblem Sample',
+      sourceImage: null,
+      sourceCanvas: null,
+      enhancedCanvas: null,
+      bgCanvas: null,
+      sourceWidth: 0,
+      sourceHeight: 0,
+      traceWidth: 0,
+      traceHeight: 0,
+      sourceDataUrl: '',
+      rotation: 0,
+
+      options: {
+        mode: 'logo',
+        restoreLevel: 'high',
+        autoQuality: 'ultra',
+        traceRes: 1400,
+        upscale: 'auto',
+        unlimitedColors: true,
+        colors: 24,
+        detail: 95,
+        smoothness: 80,
+        cornerSmoothness: 30,
+        minArea: 1,
+        removeBg: false,
+        showNodes: true,
+        dieCut: false,
+        dieOffset: 4,
+        whiteInk: false,
+        dpiScale: 3
+      },
+
+      layers: [],
+      svgString: '',
+      svgBytes: 0,
+      totalPaths: 0,
+      totalNodes: 0,
+      lastTimeMs: 0,
+      traceJobId: 0,
+      traceRafId: null,
+      traceDebounceId: null,
+
+      viewMode: 'split',
+      bgMode: 'checker',
+      splitPos: 50,
+      zoom: 1,
+
+      undoStack: [],
+      redoStack: [],
+      history: [],
+      batchQueue: [],
+      currency: 'INR',
+      user: null
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      $('toastMsg').textContent = msg;
+      $('toast').classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => $('toast').classList.add('hidden'), 2600);
+    }
+
+    // Navigation
+    function showPage(pageId) {
+      document.querySelectorAll('.page-section').forEach((sec) => sec.classList.remove('active'));
+      const target = $(`page-${pageId}`);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('header nav .nav-link').forEach((btn) => {
+        const active = btn.dataset.page === pageId;
+        btn.classList.toggle('text-maroon', active);
+        btn.classList.toggle('font-semibold', active);
+      });
+      $('mobileMenu').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (pageId === 'enhancer') renderEnhancerView();
+      if (pageId === 'bg-remover') renderBgRemover();
+      if (pageId === 'account') renderHistory();
+      if (pageId === 'admin') $('admTotal').textContent = String(state.history.length);
+    }
+
+    const INFO_PAGES = {
+      help: {
+        title: 'Help Centre',
+        html: '<p><strong>Best results for logos &amp; borders:</strong> Set <em>Trace Resolution</em> to <strong>1024 px</strong> or <strong>1400 px</strong>, use <strong>Logo Mode</strong> or <strong>Limited Colour</strong> for spot-color screen-print separations, and lower <em>Speckle Filter</em> to <strong>1–2 px</strong>.</p><p><strong>Blurry or low-res inputs:</strong> Select <em>High Quality</em> or <em>Ultra Quality</em> under <strong>AI Restoration Level</strong> to denoise and sharpen edges prior to vectorization.</p><p><strong>Print &amp; Sticker shops:</strong> Open the <strong>Print / Cut</strong> tab in the Vector Studio to toggle die-cut contour outlines, white ink underbase layers, CMYK readouts, and EPS/DXF exports.</p>'
+      },
+      contact: {
+        title: 'Contact Us',
+        html: '<p>For enterprise deployments, GPU server setup, or custom CorelDRAW/plotter workflow integrations, reach out to your SMART DESIGN deployment team via the backend API support channel configured in your <code>.env</code> file.</p>'
+      },
+      privacy: {
+        title: 'Privacy Policy',
+        html: '<p>In this browser preview, your images are processed 100% locally inside your browser and are never uploaded to any external server. When self-hosting the included FastAPI backend, temporary upload files are automatically deleted after processing and are never used for AI training without explicit permission.</p><p><strong>Advertising &amp; Cookies:</strong> Third-party vendors, including Google, use cookies to serve ads based on a user&#39;s prior visits to this website or other websites. Users may opt out of personalized advertising by visiting Google Ads Settings.</p>'
+      },
+      terms: {
+        title: 'Terms & Conditions',
+        html: '<p>You retain full ownership and copyright of all artwork uploaded and vectors generated using SMART DESIGN. Do not upload unlawful or infringing material. Production deployments should configure rate limiting, authentication, and HTTPS before public launch.</p>'
+      }
+    };
+
+    // Built-in sample graphics
+    function makeSampleCanvas(drawFn, size = 220) {
+      const c = document.createElement('canvas');
+      c.width = size; c.height = size;
+      const ctx = c.getContext('2d');
+      drawFn(ctx, size);
+      return c;
+    }
+
+    const SAMPLES = [
+      {
+        id: 'maroon-badge',
+        name: 'SMART Emblem',
+        build: () => makeSampleCanvas((ctx, s) => {
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, s, s);
+          ctx.strokeStyle = '#881337'; ctx.lineWidth = 8;
+          ctx.strokeRect(18, 18, s - 36, s - 36);
+          ctx.strokeStyle = '#18181b'; ctx.lineWidth = 4;
+          ctx.strokeRect(30, 30, s - 60, s - 60);
+          ctx.fillStyle = '#881337';
+          ctx.beginPath(); ctx.arc(s/2, s/2, 46, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.moveTo(s/2, s/2 - 28);
+          ctx.lineTo(s/2 + 24, s/2 + 16);
+          ctx.lineTo(s/2 - 24, s/2 + 16);
+          ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#18181b';
+          ctx.beginPath(); ctx.arc(s/2, s/2 + 4, 7, 0, Math.PI*2); ctx.fill();
+        })
+      },
+      {
+        id: 'fox',
+        name: 'Fox Logo',
+        build: () => makeSampleCanvas((ctx, s) => {
+          ctx.fillStyle = '#18181b'; ctx.beginPath(); ctx.arc(s/2, s/2, s*0.44, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = '#ea580c';
+          ctx.beginPath(); ctx.moveTo(s*0.26, s*0.46); ctx.lineTo(s*0.29, s*0.18); ctx.lineTo(s*0.46, s*0.36); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(s*0.74, s*0.46); ctx.lineTo(s*0.71, s*0.18); ctx.lineTo(s*0.54, s*0.36); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath(); ctx.moveTo(s*0.24, s*0.44); ctx.quadraticCurveTo(s*0.5, s*0.28, s*0.76, s*0.44); ctx.lineTo(s*0.5, s*0.79); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#fff7ed';
+          ctx.beginPath(); ctx.moveTo(s*0.24, s*0.44); ctx.quadraticCurveTo(s*0.38, s*0.46, s*0.5, s*0.62); ctx.lineTo(s*0.5, s*0.79); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(s*0.76, s*0.44); ctx.quadraticCurveTo(s*0.62, s*0.46, s*0.5, s*0.62); ctx.lineTo(s*0.5, s*0.79); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#18181b';
+          ctx.beginPath(); ctx.arc(s*0.39, s*0.52, s*0.036, 0, Math.PI*2); ctx.arc(s*0.61, s*0.52, s*0.036, 0, Math.PI*2); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(s*0.45, s*0.72); ctx.lineTo(s*0.55, s*0.72); ctx.lineTo(s*0.5, s*0.79); ctx.closePath(); ctx.fill();
+        })
+      },
+      {
+        id: 'red-floral',
+        name: 'Floral Frame',
+        build: () => makeSampleCanvas((ctx, s) => {
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, s, s);
+          ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 4;
+          ctx.strokeRect(14, 14, s - 28, s - 28);
+          ctx.strokeRect(24, 24, s - 48, s - 48);
+          ctx.fillStyle = '#dc2626';
+          [[24,24],[s-24,24],[24,s-24],[s-24,s-24]].forEach(([x,y]) => {
+            for (let a = 0; a < 6; a++) {
+              const ang = (a / 6) * Math.PI * 2;
+              ctx.beginPath(); ctx.ellipse(x + Math.cos(ang)*11, y + Math.sin(ang)*11, 7, 3.5, ang, 0, Math.PI*2); ctx.fill();
+            }
+          });
+          ctx.font = 'bold 30px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('THANK', s/2, s/2 - 16); ctx.fillText('YOU', s/2, s/2 + 18);
+        })
+      },
+      {
+        id: 'coffee',
+        name: 'Coffee Stamp',
+        build: () => makeSampleCanvas((ctx, s) => {
+          ctx.fillStyle = '#fef3c7'; ctx.beginPath(); ctx.arc(s/2, s/2, s*0.44, 0, Math.PI*2); ctx.fill();
+          ctx.strokeStyle = '#78350f'; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(s/2, s/2, s*0.39, 0, Math.PI*2); ctx.stroke();
+          ctx.fillStyle = '#92400e'; ctx.beginPath(); ctx.roundRect(s*0.28, s*0.46, s*0.40, s*0.26, [4,4,22,22]); ctx.fill();
+          ctx.fillStyle = '#451a03'; ctx.beginPath(); ctx.roundRect(s*0.24, s*0.74, s*0.48, 12, 6); ctx.fill();
+        })
+      }
+    ];
+
+    function renderHeroSamples() {
+      const wrap = $('heroSamples');
+      wrap.innerHTML = '';
+      SAMPLES.forEach((sample) => {
+        const c = sample.build();
+        const url = c.toDataURL('image/png');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'rounded-lg border border-zinc-200 bg-zinc-50 hover:border-[#881337] p-1 transition-all';
+        btn.innerHTML = `<img src="${url}" alt="${sample.name}" class="w-full aspect-square object-contain rounded" /><div class="text-[10px] font-semibold text-zinc-600 truncate mt-1">${sample.name.split(' ')[0]}</div>`;
+        btn.addEventListener('click', (e) => { e.stopPropagation(); loadSample(sample, true); });
+        wrap.appendChild(btn);
+      });
+    }
+
+    function loadSample(sample, openStudio = false) {
+      const c = sample.build();
+      state.sourceName = sample.name;
+      state.sourceImage = c;
+      state.sourceWidth = c.width;
+      state.sourceHeight = c.height;
+      state.rotation = 0;
+      state.undoStack = [];
+      state.redoStack = [];
+      $('undoBtn').disabled = true;
+      $('redoBtn').disabled = true;
+      state.sourceDataUrl = c.toDataURL('image/png');
+      $('rasterPreview').src = state.sourceDataUrl;
+      $('sideRasterPreview').src = state.sourceDataUrl;
+      if (openStudio) showPage('studio');
+      resampleAndTrace();
+    }
+
+    function autoDetectAndApply(srcImg) {
+      const origW = srcImg.width || srcImg.naturalWidth;
+      const origH = srcImg.height || srcImg.naturalHeight;
+      const maxDim = Math.max(origW, origH);
+
+      // Quick 96px analysis thumbnail to estimate blur/sharpness & color complexity
+      const tw = 96;
+      const th = Math.max(16, Math.round((origH / Math.max(1, origW)) * tw));
+      const c = document.createElement('canvas');
+      c.width = tw; c.height = th;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(srcImg, 0, 0, tw, th);
+      const imgData = ctx.getImageData(0, 0, tw, th);
+      const { blurScore } = analyzeImageData(imgData);
+
+      // Estimate quantized color richness using coarse RGB buckets
+      const buckets = new Set();
+      const d = imgData.data;
+      for (let i = 0; i < d.length; i += 16) {
+        if (d[i + 3] < 128) continue;
+        buckets.add(`${d[i] >> 5},${d[i + 1] >> 5},${d[i + 2] >> 5}`);
+      }
+      const colorComplexity = buckets.size;
+      const isSmallOrBlurry = maxDim < 520 || blurScore < 120;
+
+      let mode = 'logo';
+      let colors = 8;
+      let autoQuality = isSmallOrBlurry ? 'maximum' : 'ultra';
+      let restoreLevel = isSmallOrBlurry ? 'maximum' : 'ultra';
+      let detail = isSmallOrBlurry ? 98 : 95;
+      let smoothness = isSmallOrBlurry ? 75 : 85;
+      let cornerSmoothness = isSmallOrBlurry ? 22 : 30;
+      let minArea = isSmallOrBlurry ? 1 : 2;
+      let label = 'Logo';
+
+      let unlimited = true;
+      if (colorComplexity <= 2) {
+        mode = 'black_and_white';
+        colors = 2;
+        unlimited = false;
+        label = 'Monochrome / Line Art';
+      } else if (colorComplexity <= 12) {
+        mode = 'logo';
+        colors = Math.max(4, colorComplexity);
+        unlimited = true;
+        label = 'Logo (All Colours)';
+      } else {
+        mode = 'full_color';
+        colors = Math.min(64, colorComplexity);
+        unlimited = true;
+        label = 'Multicolour / Label (Unlimited)';
+      }
+
+      state.options.autoQuality = autoQuality;
+      state.options.mode = mode;
+      state.options.traceRes = 1400;
+      state.options.upscale = 'auto';
+      state.options.restoreLevel = restoreLevel;
+      state.options.unlimitedColors = unlimited;
+      state.options.colors = colors;
+      state.options.detail = detail;
+      state.options.smoothness = smoothness;
+      state.options.cornerSmoothness = cornerSmoothness;
+      state.options.minArea = minArea;
+
+      // Sync every visible control cleanly
+      $('optAutoQuality').value = autoQuality;
+      $('optMode').value = mode;
+      $('optTraceRes').value = '1400';
+      $('optUpscale').value = 'auto';
+      $('optRestoreLevel').value = restoreLevel;
+      $('optUnlimitedColors').checked = unlimited;
+      $('manualColorWrap').classList.toggle('opacity-50', unlimited);
+      $('manualColorWrap').classList.toggle('pointer-events-none', unlimited);
+      $('optColors').value = String(Math.min(64, colors));
+      $('valColors').textContent = unlimited ? 'Auto' : String(colors);
+      $('optDetail').value = String(detail); $('valDetail').textContent = `${detail}%`;
+      $('optSmooth').value = String(smoothness); $('valSmooth').textContent = `${smoothness}%`;
+      $('optCornerSmooth').value = String(cornerSmoothness); $('valCornerSmooth').textContent = `${cornerSmoothness}%`;
+      $('optNoise').value = String(minArea); $('valNoise').textContent = `${minArea} px`;
+
+      return `${label} (${isSmallOrBlurry ? 'Deblur Max' : 'Ultra Quality'}, ${colors} colours, 1400px)`;
+    }
+
+    function loadImageFile(file) {
+      if (!file || !file.type.startsWith('image/')) {
+        showToast('Please select a valid image file.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          state.sourceName = file.name.replace(/\.[^/.]+$/, '');
+          state.sourceImage = img;
+          state.sourceWidth = img.width;
+          state.sourceHeight = img.height;
+          state.rotation = 0;
+          state.undoStack = [];
+          state.redoStack = [];
+          $('undoBtn').disabled = true;
+          $('redoBtn').disabled = true;
+          state.sourceDataUrl = ev.target.result;
+          $('rasterPreview').src = state.sourceDataUrl;
+          $('sideRasterPreview').src = state.sourceDataUrl;
+          showPage('studio');
+          let msg = `Loaded "${state.sourceName}" (${img.width}×${img.height})`;
+          if ($('optAutoOnUpload') && $('optAutoOnUpload').checked) {
+            const summary = autoDetectAndApply(img);
+            msg = `AI Auto-Trace: ${summary}`;
+          }
+          resampleAndTrace();
+          showToast(msg);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Real Image Analysis + Restoration Pre-processing
+    function resampleSourceCanvas(src, maxDim, rotationDeg, upscaleMode = state.options.upscale) {
+      const origW = src.width || src.naturalWidth;
+      const origH = src.height || src.naturalHeight;
+      const swap = (rotationDeg % 180) !== 0;
+      let tw = swap ? origH : origW;
+      let th = swap ? origW : origH;
+      const maxOrig = Math.max(tw, th);
+
+      // Multi-step progressive upscale for crisp low-DPI images (avoids soft single-jump blur)
+      if (upscaleMode === 'auto') {
+        if (maxOrig < maxDim) {
+          const autoScale = Math.min(4, maxDim / Math.max(1, maxOrig));
+          tw = Math.round(tw * autoScale);
+          th = Math.round(th * autoScale);
+        } else if (maxOrig > maxDim) {
+          const s = maxDim / maxOrig;
+          tw = Math.max(16, Math.round(tw * s));
+          th = Math.max(16, Math.round(th * s));
+        }
+      } else {
+        const factor = Math.max(1, Math.min(4, Number(upscaleMode) || 1));
+        tw = Math.min(1800, Math.round(tw * factor));
+        th = Math.min(1800, Math.round(th * factor));
+        if (Math.max(tw, th) > 1800) {
+          const s = 1800 / Math.max(tw, th);
+          tw = Math.round(tw * s);
+          th = Math.round(th * s);
+        }
+      }
+
+      // Progressive 2x stepping when upscaling significantly yields sharper curves
+      let curCanvas = document.createElement('canvas');
+      curCanvas.width = swap ? origH : origW;
+      curCanvas.height = swap ? origW : origH;
+      const c0 = curCanvas.getContext('2d');
+      c0.imageSmoothingEnabled = true;
+      c0.imageSmoothingQuality = 'high';
+      c0.save();
+      c0.translate(curCanvas.width / 2, curCanvas.height / 2);
+      c0.rotate((rotationDeg * Math.PI) / 180);
+      c0.drawImage(src, -origW / 2, -origH / 2, origW, origH);
+      c0.restore();
+
+      while (curCanvas.width * 1.8 < tw && curCanvas.height * 1.8 < th) {
+        const next = document.createElement('canvas');
+        next.width = Math.round(curCanvas.width * 1.6);
+        next.height = Math.round(curCanvas.height * 1.6);
+        const nctx = next.getContext('2d');
+        nctx.imageSmoothingEnabled = true;
+        nctx.imageSmoothingQuality = 'high';
+        nctx.drawImage(curCanvas, 0, 0, next.width, next.height);
+        curCanvas = next;
+      }
+
+      const out = document.createElement('canvas');
+      out.width = Math.max(16, tw);
+      out.height = Math.max(16, th);
+      const octx = out.getContext('2d');
+      octx.imageSmoothingEnabled = true;
+      octx.imageSmoothingQuality = 'high';
+      octx.drawImage(curCanvas, 0, 0, out.width, out.height);
+      return out;
+    }
+
+    function analyzeImageData(imageData) {
+      const { data, width: w, height: h } = imageData;
+      // Compute Laplacian edge energy (blur score) & noise residual
+      let sumLap = 0, sumLapSq = 0, count = 0;
+      const step = Math.max(1, Math.floor(Math.min(w, h) / 120));
+      const lum = (x, y) => {
+        const i = (y * w + x) * 4;
+        return 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+      };
+      for (let y = 1; y < h - 1; y += step) {
+        for (let x = 1; x < w - 1; x += step) {
+          const lap = lum(x - 1, y) + lum(x + 1, y) + lum(x, y - 1) + lum(x, y + 1) - 4 * lum(x, y);
+          sumLap += lap;
+          sumLapSq += lap * lap;
+          count++;
+        }
+      }
+      const mean = sumLap / Math.max(1, count);
+      const variance = Math.max(0, sumLapSq / Math.max(1, count) - mean * mean);
+      const blurScore = Math.round(variance);
+      const noiseEst = Number(Math.sqrt(variance) / 25).toFixed(1);
+      return { blurScore, noiseEst };
+    }
+
+    function applyRestoration(srcCanvas, level) {
+      if (level === 'off') return srcCanvas;
+      const w = srcCanvas.width, h = srcCanvas.height;
+      const out = document.createElement('canvas');
+      out.width = w; out.height = h;
+      const ctx = out.getContext('2d');
+      ctx.drawImage(srcCanvas, 0, 0);
+      const img = ctx.getImageData(0, 0, w, h);
+      const d = img.data;
+
+      const cfg = {
+        standard: { rangeSq: 900,  sharp: 0.35, tight: 0.00, shockIters: 0, shockBlend: 0.0 },
+        high:     { rangeSq: 1400, sharp: 0.55, tight: 0.15, shockIters: 1, shockBlend: 0.45 },
+        ultra:    { rangeSq: 2000, sharp: 0.78, tight: 0.25, shockIters: 2, shockBlend: 0.65 },
+        maximum:  { rangeSq: 2600, sharp: 0.95, tight: 0.35, shockIters: 3, shockBlend: 0.78 }
+      }[level] || { rangeSq: 1400, sharp: 0.55, tight: 0.15, shockIters: 1, shockBlend: 0.45 };
+
+      // Pass 1: Edge-preserving Bilateral Denoise (removes JPEG blocks & pixel noise while keeping sharp boundaries!)
+      const pass1 = new Uint8ClampedArray(d);
+      const offsets = [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,-1],[-1,1],[1,1]];
+      for (let y = 1; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+          const i = (y * w + x) * 4;
+          if (d[i + 3] < 12) continue;
+          const r0 = d[i], g0 = d[i + 1], b0 = d[i + 2];
+          let sr = r0 * 2, sg = g0 * 2, sb = b0 * 2, wsum = 2;
+          for (let k = 0; k < offsets.length; k++) {
+            const ni = ((y + offsets[k][1]) * w + (x + offsets[k][0])) * 4;
+            if (d[ni + 3] < 12) continue;
+            const dr = d[ni] - r0, dg = d[ni + 1] - g0, db = d[ni + 2] - b0;
+            const dsq = dr * dr + dg * dg + db * db;
+            if (dsq < cfg.rangeSq) {
+              const wt = 1.0 - dsq / (cfg.rangeSq * 1.25);
+              sr += d[ni] * wt;
+              sg += d[ni + 1] * wt;
+              sb += d[ni + 2] * wt;
+              wsum += wt;
+            }
+          }
+          pass1[i] = sr / wsum;
+          pass1[i + 1] = sg / wsum;
+          pass1[i + 2] = sb / wsum;
+        }
+      }
+
+      // Pass 2: Adaptive Unsharp Mask + Edge-Tightening Contrast Curve (turns fuzzy low-DPI edges crisp!)
+      for (let y = 1; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+          const i = (y * w + x) * 4;
+          if (pass1[i + 3] < 12) continue;
+          for (let c = 0; c < 3; c++) {
+            const center = pass1[i + c];
+            const blur = (
+              pass1[((y - 1) * w + x) * 4 + c] +
+              pass1[((y + 1) * w + x) * 4 + c] +
+              pass1[(y * w + x - 1) * 4 + c] +
+              pass1[(y * w + x + 1) * 4 + c] +
+              center * 4
+            ) / 8;
+            const diff = center - blur;
+            // Clamp overshoot to prevent bright halo rings
+            const sharpVal = center + Math.max(-42, Math.min(42, diff * (1 + cfg.sharp)));
+            // Subtle S-curve edge tightening pushes faded low-DPI midtones cleanly toward crisp ink/paper
+            let v = Math.max(0, Math.min(1, sharpVal / 255));
+            if (cfg.tight > 0) {
+              const s = v * v * (3 - 2 * v);
+              v = v * (1 - cfg.tight) + s * cfg.tight;
+            }
+            d[i + c] = Math.round(v * 255);
+          }
+        }
+      }
+
+      // Pass 3: Morphological Edge-Clear Shock Filter (deblurs fuzzy low-res ramps into razor-sharp clean boundaries)
+      if (cfg.shockIters > 0) {
+        let srcBuf = new Uint8ClampedArray(d);
+        const dstBuf = new Uint8ClampedArray(d);
+        for (let it = 0; it < cfg.shockIters; it++) {
+          for (let y = 1; y < h - 1; y++) {
+            for (let x = 1; x < w - 1; x++) {
+              const i = (y * w + x) * 4;
+              if (srcBuf[i + 3] < 12) continue;
+
+              const lum0 = 0.299 * srcBuf[i] + 0.587 * srcBuf[i + 1] + 0.114 * srcBuf[i + 2];
+              let minL = lum0, maxL = lum0;
+              let minIdx = i, maxIdx = i;
+
+              for (let dy = -1; dy <= 1; dy++) {
+                for (let dx = -1; dx <= 1; dx++) {
+                  if (dx === 0 && dy === 0) continue;
+                  const ni = ((y + dy) * w + (x + dx)) * 4;
+                  if (srcBuf[ni + 3] < 12) continue;
+                  const l = 0.299 * srcBuf[ni] + 0.587 * srcBuf[ni + 1] + 0.114 * srcBuf[ni + 2];
+                  if (l < minL) { minL = l; minIdx = ni; }
+                  if (l > maxL) { maxL = l; maxIdx = ni; }
+                }
+              }
+
+              // Only collapse meaningful blurry edge gradients (leaves smooth flat interiors untouched)
+              if (maxL - minL > 22) {
+                const targetIdx = (lum0 - minL) < (maxL - lum0) ? minIdx : maxIdx;
+                const b = cfg.shockBlend;
+                dstBuf[i]     = Math.round(srcBuf[i]     * (1 - b) + srcBuf[targetIdx]     * b);
+                dstBuf[i + 1] = Math.round(srcBuf[i + 1] * (1 - b) + srcBuf[targetIdx + 1] * b);
+                dstBuf[i + 2] = Math.round(srcBuf[i + 2] * (1 - b) + srcBuf[targetIdx + 2] * b);
+              } else {
+                dstBuf[i]     = srcBuf[i];
+                dstBuf[i + 1] = srcBuf[i + 1];
+                dstBuf[i + 2] = srcBuf[i + 2];
+              }
+            }
+          }
+          srcBuf = new Uint8ClampedArray(dstBuf);
+        }
+        d.set(srcBuf);
+      }
+
+      ctx.putImageData(img, 0, 0);
+      return out;
+    }
+
+    // Core Quantization + Contour Tracing + Corner-Safe Bézier Builder
+    function rgbToHex(r, g, b) {
+      const h = (n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0');
+      return '#' + h(r) + h(g) + h(b);
+    }
+    function hexToCmyk(hex) {
+      const r = parseInt(hex.slice(1, 3), 16) / 255;
+      const g = parseInt(hex.slice(3, 5), 16) / 255;
+      const b = parseInt(hex.slice(5, 7), 16) / 255;
+      const k = 1 - Math.max(r, g, b);
+      if (k >= 0.999) return '0/0/0/100';
+      const c = Math.round(((1 - r - k) / (1 - k)) * 100);
+      const m = Math.round(((1 - g - k) / (1 - k)) * 100);
+      const y = Math.round(((1 - b - k) / (1 - k)) * 100);
+      return `${c}/${m}/${y}/${Math.round(k * 100)}`;
+    }
+    function distSq(r1, g1, b1, r2, g2, b2) {
+      return (r1 - r2) ** 2 + (g1 - g2) ** 2 + (b1 - b2) ** 2;
+    }
+
+    function quantizeImage(imageData, w, h, k, removeBg, unlimited = false) {
+      const data = imageData.data;
+      const total = w * h;
+      const samples = [];
+      const stride = Math.max(1, Math.floor(total / 8000));
+      for (let i = 0; i < total; i += stride) {
+        const idx = i * 4;
+        if (data[idx + 3] < 128) continue;
+        samples.push([data[idx], data[idx + 1], data[idx + 2]]);
+      }
+      if (!samples.length) return { palette: [], labels: new Int32Array(total).fill(-1) };
+
+      let palette = [];
+      if (unlimited) {
+        // Adaptive Perceptual Colour Discovery (NO 2/3-colour limit!)
+        // Merges only visually identical compression noise (radius ~26 RGB) while preserving
+        // every distinct colour, badge shade, and small accent region automatically (up to 64+ meaningful shades).
+        const bucketMap = new Map();
+        for (let i = 0; i < samples.length; i++) {
+          const [r, g, b] = samples[i];
+          const key = `${r >> 3},${g >> 3},${b >> 3}`;
+          let entry = bucketMap.get(key);
+          if (!entry) { entry = { r: 0, g: 0, b: 0, n: 0 }; bucketMap.set(key, entry); }
+          entry.r += r; entry.g += g; entry.b += b; entry.n++;
+        }
+        // Sort most frequent meaningful shades first
+        const clusters = Array.from(bucketMap.values())
+          .map((e) => [e.r / e.n, e.g / e.n, e.b / e.n, e.n])
+          .sort((a, b) => b[3] - a[3]);
+
+        const mergeDistSq = 28 * 28; // perceptual noise merge threshold
+        const minSamples = Math.max(2, Math.floor(samples.length * 0.0012));
+        for (const cl of clusters) {
+          if (cl[3] < minSamples && palette.length >= 2) continue;
+          let merged = false;
+          for (let j = 0; j < palette.length; j++) {
+            if (distSq(cl[0], cl[1], cl[2], palette[j][0], palette[j][1], palette[j][2]) < mergeDistSq) {
+              merged = true;
+              break;
+            }
+          }
+          if (!merged) {
+            palette.push([cl[0], cl[1], cl[2]]);
+            if (palette.length >= 64) break;
+          }
+        }
+        if (palette.length === 0) palette.push([clusters[0][0], clusters[0][1], clusters[0][2]]);
+      } else {
+        palette.push([...samples[Math.floor(samples.length / 2)]]);
+        while (palette.length < k) {
+          let bestIdx = 0, bestD = -1;
+          for (let i = 0; i < samples.length; i++) {
+            const s = samples[i];
+            let minD = Infinity;
+            for (let j = 0; j < palette.length; j++) {
+              const d = distSq(s[0], s[1], s[2], palette[j][0], palette[j][1], palette[j][2]);
+              if (d < minD) minD = d;
+            }
+            if (minD > bestD) { bestD = minD; bestIdx = i; }
+          }
+          if (bestD <= 4) break;
+          palette.push([...samples[bestIdx]]);
+        }
+      }
+
+      const numC = palette.length;
+      const iters = unlimited ? 4 : 8;
+      for (let it = 0; it < iters; it++) {
+        const sr = new Float64Array(numC), sg = new Float64Array(numC), sb = new Float64Array(numC), cnt = new Int32Array(numC);
+        for (let i = 0; i < samples.length; i++) {
+          const s = samples[i];
+          let best = 0, minD = Infinity;
+          for (let c = 0; c < numC; c++) {
+            const d = distSq(s[0], s[1], s[2], palette[c][0], palette[c][1], palette[c][2]);
+            if (d < minD) { minD = d; best = c; }
+          }
+          sr[best] += s[0]; sg[best] += s[1]; sb[best] += s[2]; cnt[best]++;
+        }
+        for (let c = 0; c < numC; c++) {
+          if (cnt[c]) { palette[c] = [sr[c] / cnt[c], sg[c] / cnt[c], sb[c] / cnt[c]]; }
+        }
+      }
+
+      const labels = new Int32Array(total).fill(-1);
+      for (let i = 0; i < total; i++) {
+        const idx = i * 4;
+        if (data[idx + 3] < 128) continue;
+        const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+        let best = 0, minD = Infinity;
+        for (let c = 0; c < numC; c++) {
+          const d = distSq(r, g, b, palette[c][0], palette[c][1], palette[c][2]);
+          if (d < minD) { minD = d; best = c; }
+        }
+        labels[i] = best;
+      }
+
+      if (removeBg) {
+        const corners = [labels[0], labels[w - 1], labels[(h - 1) * w], labels[h * w - 1]].filter((v) => v !== -1);
+        if (corners.length) {
+          const freq = {}; let bg = corners[0], maxC = 0;
+          corners.forEach((v) => { freq[v] = (freq[v] || 0) + 1; if (freq[v] > maxC) { maxC = freq[v]; bg = v; } });
+          for (let i = 0; i < total; i++) if (labels[i] === bg) labels[i] = -1;
+        }
+      }
+      return { palette: palette.map(([r, g, b]) => rgbToHex(r, g, b)), labels };
+    }
+
+    function traceContours(labels, w, h, targetColor, minArea) {
+      const adj = new Map();
+      const add = (x1, y1, x2, y2) => {
+        const k = `${x1},${y1}`;
+        let l = adj.get(k);
+        if (!l) { l = []; adj.set(k, l); }
+        l.push([x2, y2]);
+      };
+      const inside = (x, y) => x >= 0 && y >= 0 && x < w && y < h && labels[y * w + x] === targetColor;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          if (labels[y * w + x] !== targetColor) continue;
+          if (!inside(x, y - 1)) add(x, y, x + 1, y);
+          if (!inside(x + 1, y)) add(x + 1, y, x + 1, y + 1);
+          if (!inside(x, y + 1)) add(x + 1, y + 1, x, y + 1);
+          if (!inside(x - 1, y)) add(x, y + 1, x, y);
+        }
+      }
+      const loops = [];
+      for (const [startKey, list] of adj.entries()) {
+        while (list.length) {
+          const [sx, sy] = startKey.split(',').map(Number);
+          const loop = [[sx, sy]];
+          let next = list.pop();
+          let cx = next[0], cy = next[1], px = sx, py = sy, guard = 0;
+          while (!(cx === sx && cy === sy) && guard < 250000) {
+            guard++;
+            loop.push([cx, cy]);
+            const opts = adj.get(`${cx},${cy}`);
+            if (!opts || !opts.length) break;
+            if (opts.length === 1) next = opts.pop();
+            else {
+              const rx = -(cy - py), ry = cx - px;
+              let pick = 0;
+              for (let i = 0; i < opts.length; i++) {
+                if (opts[i][0] - cx === rx && opts[i][1] - cy === ry) { pick = i; break; }
+              }
+              next = opts.splice(pick, 1)[0];
+            }
+            px = cx; py = cy; cx = next[0]; cy = next[1];
+          }
+          if (loop.length < 4) continue;
+          const merged = [];
+          const n = loop.length;
+          for (let i = 0; i < n; i++) {
+            const p = loop[(i - 1 + n) % n], c = loop[i], nx = loop[(i + 1) % n];
+            if ((c[0] - p[0]) * (nx[1] - c[1]) - (c[1] - p[1]) * (nx[0] - c[0]) !== 0) merged.push(c);
+          }
+          if (merged.length < 3) continue;
+          let area = 0;
+          for (let i = 0; i < merged.length; i++) {
+            const a = merged[i], b = merged[(i + 1) % merged.length];
+            area += a[0] * b[1] - b[0] * a[1];
+          }
+          if (Math.abs(area * 0.5) >= minArea) loops.push(merged);
+        }
+      }
+      return loops;
+    }
+
+    function perpDist(p, a, b) {
+      const dx = b[0] - a[0], dy = b[1] - a[1];
+      const lenSq = dx * dx + dy * dy;
+      if (!lenSq) return Math.hypot(p[0] - a[0], p[1] - a[1]);
+      const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / lenSq));
+      return Math.hypot(p[0] - (a[0] + t * dx), p[1] - (a[1] + t * dy));
+    }
+    function rdpOpen(pts, eps) {
+      if (pts.length <= 2) return pts;
+      let maxD = 0, idx = 0;
+      for (let i = 1; i < pts.length - 1; i++) {
+        const d = perpDist(pts[i], pts[0], pts[pts.length - 1]);
+        if (d > maxD) { maxD = d; idx = i; }
+      }
+      if (maxD > eps) return rdpOpen(pts.slice(0, idx + 1), eps).slice(0, -1).concat(rdpOpen(pts.slice(idx), eps));
+      return [pts[0], pts[pts.length - 1]];
+    }
+    function simplifyLoop(pts, eps) {
+      if (eps <= 0.05 || pts.length <= 4) return pts;
+      let maxD = -1, far = 0;
+      for (let i = 1; i < pts.length; i++) {
+        const d = Math.hypot(pts[i][0] - pts[0][0], pts[i][1] - pts[0][1]);
+        if (d > maxD) { maxD = d; far = i; }
+      }
+      const res = rdpOpen(pts.slice(0, far + 1), eps).slice(0, -1).concat(rdpOpen(pts.slice(far).concat([pts[0]]), eps).slice(0, -1));
+      return res.length >= 3 ? res : pts;
+    }
+
+    function detectCorners(pts, cornerSmoothFactor) {
+      const n = pts.length;
+      const isCorner = new Uint8Array(n);
+      // Higher cornerSmoothness => fewer locked corners (smoother rounded transitions)
+      // At 0%: locks ~100° corners & all 90° borders; at 35%: locks ~85° & 90°; at 100%: only ultra-sharp spikes
+      const cosThresh = 0.25 - cornerSmoothFactor * 0.70;
+      const span = n >= 12 ? 3 : (n >= 7 ? 2 : 1);
+      for (let i = 0; i < n; i++) {
+        const p = pts[(i - 1 + n) % n];
+        const c = pts[i];
+        const nx = pts[(i + 1) % n];
+        const segPrev = Math.hypot(c[0] - p[0], c[1] - p[1]);
+        const segNext = Math.hypot(nx[0] - c[0], nx[1] - c[1]);
+
+        // Long straight border/frame endpoints stay locked unless corner smoothness is maxed
+        if ((segPrev > 20 || segNext > 20) && cornerSmoothFactor < 0.85) {
+          isCorner[i] = 1;
+          continue;
+        }
+
+        const pW = pts[(i - span + n) % n];
+        const nW = pts[(i + span) % n];
+        const v1x = c[0] - pW[0], v1y = c[1] - pW[1];
+        const v2x = nW[0] - c[0], v2y = nW[1] - c[1];
+        const l1 = Math.hypot(v1x, v1y) || 1;
+        const l2 = Math.hypot(v2x, v2y) || 1;
+        const cosA = (v1x * v2x + v1y * v2y) / (l1 * l2);
+
+        if (cosA < cosThresh && (segPrev >= 2.5 || segNext >= 2.5)) {
+          isCorner[i] = 1;
+        }
+      }
+      return isCorner;
+    }
+
+    function taubinSmooth(pts, isCorner, iterations) {
+      let cur = pts.map((p) => [p[0], p[1]]);
+      const n = cur.length;
+      const lambda = 0.52;
+      const mu = -0.49; // balanced non-shrinking fairing step
+
+      for (let it = 0; it < iterations; it++) {
+        for (const factor of [lambda, mu]) {
+          const next = new Array(n);
+          for (let i = 0; i < n; i++) {
+            if (isCorner[i]) { next[i] = cur[i]; continue; }
+            const p = cur[(i - 1 + n) % n];
+            const nx = cur[(i + 1) % n];
+            next[i] = [
+              cur[i][0] + factor * ((p[0] + nx[0]) * 0.5 - cur[i][0]),
+              cur[i][1] + factor * ((p[1] + nx[1]) * 0.5 - cur[i][1])
+            ];
+          }
+          cur = next;
+        }
+      }
+      return cur;
+    }
+
+    // PowerTRACE-style corner-preserving node reduction on already-smoothed curve
+    function reduceNodesPreserveCorners(pts, isCorner, eps) {
+      if (pts.length <= 6 || eps <= 0.1) return { pts, isCorner };
+      // Split loop at locked corners so straight borders stay exact and curves get long smooth spans
+      const cornerIndices = [];
+      for (let i = 0; i < pts.length; i++) if (isCorner[i]) cornerIndices.push(i);
+
+      if (cornerIndices.length === 0) {
+        const reduced = simplifyLoop(pts, eps);
+        return { pts: reduced, isCorner: new Uint8Array(reduced.length) };
+      }
+
+      const outPts = [];
+      const outCorners = [];
+      const m = cornerIndices.length;
+      for (let ci = 0; ci < m; ci++) {
+        const s = cornerIndices[ci];
+        const e = cornerIndices[(ci + 1) % m];
+        const seg = [];
+        let idx = s;
+        let guard = 0;
+        while (guard++ < pts.length + 2) {
+          seg.push(pts[idx]);
+          if (idx === e && seg.length > 1) break;
+          idx = (idx + 1) % pts.length;
+        }
+        const simp = rdpOpen(seg, eps);
+        // Append all except last (next segment adds it as its corner start)
+        for (let j = 0; j < simp.length - 1; j++) {
+          outPts.push(simp[j]);
+          outCorners.push(j === 0 ? 1 : 0);
+        }
+      }
+      if (outPts.length < 3) return { pts, isCorner };
+      return { pts: outPts, isCorner: Uint8Array.from(outCorners) };
+    }
+
+    function loopToPath(pts, smoothFactor) {
+      const n = pts.length;
+      if (n < 3) return '';
+      const f = (v) => Number(v.toFixed(1));
+      if (smoothFactor <= 0.04) {
+        return `M${f(pts[0][0])} ${f(pts[0][1])}` + pts.slice(1).map((p) => `L${f(p[0])} ${f(p[1])}`).join('') + 'Z';
+      }
+
+      const cornerSmooth = (state.options.cornerSmoothness || 35) / 100;
+      const rawCorners = detectCorners(pts, cornerSmooth);
+      // Heavy multi-pass fairing (up to 10 iterations at 100% smoothing) removes ALL stair-step jitter
+      const iters = Math.max(2, Math.round(2 + smoothFactor * 8));
+      const fairPts = taubinSmooth(pts, rawCorners, iters);
+
+      // Post-smooth node reduction (CorelDRAW PowerTRACE style): fewer nodes = cleaner, silkier Béziers!
+      const postEps = 0.25 + smoothFactor * 0.95;
+      const { pts: sm, isCorner } = reduceNodesPreserveCorners(fairPts, rawCorners, postEps);
+      const m = sm.length;
+      if (m < 3) return '';
+
+      // Fit C1-continuous Catmull-Rom Cubic Bézier splines through reduced clean nodes
+      const tension = (0.55 + smoothFactor * 0.45) / 6;
+      let d = `M${f(sm[0][0])} ${f(sm[0][1])}`;
+      for (let i = 0; i < m; i++) {
+        const p0 = sm[(i - 1 + m) % m];
+        const p1 = sm[i];
+        const p2 = sm[(i + 1) % m];
+        const p3 = sm[(i + 2) % m];
+
+        if (isCorner[i] && isCorner[(i + 1) % m]) {
+          d += `L${f(p2[0])} ${f(p2[1])}`;
+        } else {
+          const cp1x = isCorner[i] ? p1[0] : p1[0] + (p2[0] - p0[0]) * tension;
+          const cp1y = isCorner[i] ? p1[1] : p1[1] + (p2[1] - p0[1]) * tension;
+          const cp2x = isCorner[(i + 1) % m] ? p2[0] : p2[0] - (p3[0] - p1[0]) * tension;
+          const cp2y = isCorner[(i + 1) % m] ? p2[1] : p2[1] - (p3[1] - p1[1]) * tension;
+          d += `C${f(cp1x)} ${f(cp1y)} ${f(cp2x)} ${f(cp2y)} ${f(p2[0])} ${f(p2[1])}`;
+        }
+      }
+      return d + 'Z';
+    }
+
+    function pushUndo() {
+      const snap = JSON.stringify({ layers: state.layers.map((l) => ({ hex: l.hex, visible: l.visible })) });
+      state.undoStack.push(snap);
+      if (state.undoStack.length > 20) state.undoStack.shift();
+      state.redoStack = [];
+      $('undoBtn').disabled = false;
+      $('redoBtn').disabled = true;
+    }
+
+    function clearOldTrace() {
+      state.layers = [];
+      state.svgString = '';
+      state.svgBytes = 0;
+      state.totalPaths = 0;
+      state.totalNodes = 0;
+      const vc = $('vectorContainer');
+      const svc = $('sideVectorContainer');
+      if (vc) vc.replaceChildren();
+      if (svc) svc.replaceChildren();
+    }
+
+    function resampleAndTrace() {
+      if (!state.sourceImage) return;
+      // Cancel any pending debounce or queued frame so old traces NEVER overlap new traces
+      if (state.traceDebounceId) {
+        clearTimeout(state.traceDebounceId);
+        state.traceDebounceId = null;
+      }
+      if (state.traceRafId !== null) {
+        cancelAnimationFrame(state.traceRafId);
+        state.traceRafId = null;
+      }
+      const jobId = ++state.traceJobId;
+      clearOldTrace();
+      $('processingOverlay').classList.remove('hidden');
+
+      state.traceRafId = requestAnimationFrame(() => {
+        state.traceRafId = null;
+        if (jobId !== state.traceJobId) return;
+        const t0 = performance.now();
+        const base = resampleSourceCanvas(state.sourceImage, state.options.traceRes, state.rotation);
+        const restored = applyRestoration(base, state.options.restoreLevel);
+        state.sourceCanvas = restored;
+        state.enhancedCanvas = restored;
+
+        const w = restored.width, h = restored.height;
+        state.traceWidth = w; state.traceHeight = h;
+        const imageData = restored.getContext('2d').getImageData(0, 0, w, h);
+        const analysis = analyzeImageData(imageData);
+
+        const isMonoMode = state.options.mode === 'black_and_white' || state.options.mode === 'line_art';
+        const useUnlimited = !isMonoMode && state.options.unlimitedColors;
+        const k = isMonoMode ? 2 : state.options.colors;
+        const { palette, labels } = quantizeImage(imageData, w, h, k, state.options.removeBg, useUnlimited);
+        const eps = 2.4 - ((state.options.detail - 10) / 90) * 2.22;
+        const smooth = state.options.smoothness / 100;
+
+        const layers = [];
+        let totalPaths = 0, totalNodes = 0;
+        for (let ci = 0; ci < palette.length; ci++) {
+          const loops = traceContours(labels, w, h, ci, state.options.minArea);
+          if (!loops.length) continue;
+          const paths = [];
+          let lNodes = 0;
+          for (const raw of loops) {
+            const simp = simplifyLoop(raw, eps);
+            const d = loopToPath(simp, smooth);
+            if (!d) continue;
+            paths.push({ pts: simp, d });
+            lNodes += simp.length;
+          }
+          if (paths.length) {
+            layers.push({ hex: palette[ci], visible: true, paths, nodeCount: lNodes });
+            totalPaths += paths.length;
+            totalNodes += lNodes;
+          }
+        }
+
+        if (jobId !== state.traceJobId) return;
+        state.layers = layers;
+        state.totalPaths = totalPaths;
+        state.totalNodes = totalNodes;
+        state.lastTimeMs = Math.max(1, Math.round(performance.now() - t0));
+
+        $('statBlur').textContent = `${analysis.blurScore} ${analysis.blurScore < 120 ? '(Soft/Blur)' : '(Sharp)'}`;
+        $('statNoise').textContent = analysis.noiseEst;
+
+        // Automatic Quality Control (QC) Inspection
+        const qcBanner = $('qcBanner');
+        const qcMsg = $('qcMessage');
+        const qcBadge = $('qcBadge');
+        if (qcBanner && qcMsg && qcBadge) {
+          qcBanner.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-900', 'border-emerald-200', 'bg-amber-50', 'text-amber-900', 'border-amber-200');
+          const origMax = Math.max(state.sourceWidth || 0, state.sourceHeight || 0);
+          if (origMax > 0 && origMax < 160) {
+            qcBanner.classList.add('bg-amber-50', 'text-amber-900', 'border-amber-200');
+            qcMsg.textContent = `QC Review: Very small source (${state.sourceWidth}×${state.sourceHeight}px). AI upscaled & deblurred; fine text/logos may need manual review. Detected ${layers.length} colour layer(s).`;
+            qcBadge.textContent = 'Review';
+            qcBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-200 text-amber-900';
+          } else {
+            qcBanner.classList.add('bg-emerald-50', 'text-emerald-900', 'border-emerald-200');
+            qcMsg.textContent = `QC Passed: Preserved ${layers.length} meaningful colour layer(s), ${totalPaths} path(s), ${totalNodes} smooth nodes (no embedded raster).`;
+            qcBadge.textContent = 'Verified Vector';
+            qcBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-200 text-emerald-900';
+          }
+        }
+
+        buildAndRenderSvg();
+        renderLayersAndCmyk();
+
+        // Record history
+        state.history.unshift({
+          name: state.sourceName,
+          mode: state.options.mode,
+          paths: totalPaths,
+          size: formatBytes(state.svgBytes),
+          time: new Date().toLocaleTimeString()
+        });
+        if (state.history.length > 30) state.history.pop();
+        $('admTotal').textContent = String(state.history.length);
+
+        $('processingOverlay').classList.add('hidden');
+      });
+    }
+
+    function buildSvg(wireframe = false, showNodes = false) {
+      const w = state.traceWidth || 200, h = state.traceHeight || 200;
+      let body = '';
+      if (state.options.whiteInk) {
+        body += `  <rect x="0" y="0" width="${w}" height="${h}" fill="#ffffff" fill-opacity="0.9" />\n`;
+      }
+      if (state.options.dieCut) {
+        const off = state.options.dieOffset;
+        body += `  <rect x="${off}" y="${off}" width="${Math.max(1, w - off * 2)}" height="${Math.max(1, h - off * 2)}" rx="${Math.max(4, off * 2)}" fill="none" stroke="#ec4899" stroke-width="1.2" stroke-dasharray="4 3" id="DieCutContour" />\n`;
+      }
+      let nodes = '';
+      const sw = w > 600 ? 0.2 : 0.3;
+      for (const layer of state.layers) {
+        if (!layer.visible) continue;
+        const dAll = layer.paths.map((p) => p.d).join(' ');
+        if (wireframe) {
+          body += `  <path d="${dAll}" fill="${layer.hex}" fill-opacity="0.14" fill-rule="evenodd" stroke="#881337" stroke-width="0.6" stroke-linejoin="round" />\n`;
+          if (showNodes) {
+            for (const p of layer.paths) for (const [x, y] of p.pts) {
+              nodes += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.1" fill="#fff" stroke="#881337" stroke-width="0.4" />`;
+            }
+          }
+        } else {
+          body += `  <path d="${dAll}" fill="${layer.hex}" fill-rule="evenodd" stroke="${layer.hex}" stroke-width="${sw}" stroke-linejoin="round" />\n`;
+        }
+      }
+      if (nodes) body += `  <g class="nodes">${nodes}</g>\n`;
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${state.sourceWidth || w}" height="${state.sourceHeight || h}" shape-rendering="geometricPrecision">\n${body}</svg>`;
+    }
+
+    function buildAndRenderSvg() {
+      state.svgString = buildSvg(false, false);
+      state.svgBytes = new Blob([state.svgString]).size;
+      const wire = state.viewMode === 'wireframe';
+      const display = buildSvg(wire, wire && state.options.showNodes);
+      ['vectorContainer', 'sideVectorContainer'].forEach((id) => {
+        const el = $(id);
+        el.replaceChildren();
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(display, 'image/svg+xml');
+        const svg = doc.documentElement;
+        if (svg && svg.nodeName.toLowerCase() === 'svg') {
+          svg.classList.add('w-full', 'h-full');
+          svg.removeAttribute('width');
+          svg.removeAttribute('height');
+          el.appendChild(document.importNode(svg, true));
+        }
+      });
+      $('statName').textContent = state.sourceName;
+      $('statDims').textContent = `${state.sourceWidth}×${state.sourceHeight}`;
+      $('statPaths').textContent = String(state.totalPaths);
+      $('statNodes').textContent = String(state.totalNodes);
+      $('statSize').textContent = formatBytes(state.svgBytes);
+      $('statTime').textContent = `${state.lastTimeMs} ms`;
+    }
+
+    function formatBytes(b) { return b < 1024 ? `${b} B` : `${(b / 1024).toFixed(1)} KB`; }
+
+    function renderLayersAndCmyk() {
+      const list = $('paletteList');
+      const cmyk = $('cmykPreviewList');
+      list.innerHTML = ''; cmyk.innerHTML = '';
+      if (!state.layers.length) {
+        list.innerHTML = '<div class="text-xs text-zinc-400 italic">No vector layers found.</div>';
+        return;
+      }
+      state.layers.forEach((layer, idx) => {
+        const row = document.createElement('div');
+        row.className = `flex items-center justify-between px-2 py-1.5 rounded-lg border ${layer.visible ? 'bg-zinc-50 border-zinc-200' : 'bg-white border-zinc-100 opacity-50'}`;
+        row.innerHTML = `
+          <div class="flex items-center gap-2">
+            <label class="relative w-6 h-6 rounded border border-zinc-300 cursor-pointer overflow-hidden" style="background:${layer.hex}">
+              <input type="color" value="${layer.hex}" data-idx="${idx}" class="layer-color absolute inset-0 opacity-0 cursor-pointer" />
+            </label>
+            <div class="leading-tight">
+              <div class="font-mono-code text-[11px] font-bold uppercase">${layer.hex}</div>
+              <div class="text-[10px] text-zinc-500">${layer.paths.length} path • ${layer.nodeCount} pts</div>
+            </div>
+          </div>
+          <button data-idx="${idx}" class="layer-toggle p-1 rounded hover:bg-zinc-200 text-zinc-600"><i data-lucide="${layer.visible ? 'eye' : 'eye-off'}" class="w-3.5 h-3.5"></i></button>
+        `;
+        list.appendChild(row);
+
+        const crow = document.createElement('div');
+        crow.className = 'flex items-center justify-between py-0.5';
+        crow.innerHTML = `<span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm border border-zinc-300" style="background:${layer.hex}"></span>${layer.hex.toUpperCase()}</span><span class="text-zinc-500">CMYK ${hexToCmyk(layer.hex)}</span>`;
+        cmyk.appendChild(crow);
+      });
+
+      list.querySelectorAll('.layer-color').forEach((inp) => {
+        inp.addEventListener('change', () => pushUndo());
+        inp.addEventListener('input', (e) => {
+          const i = Number(e.target.dataset.idx);
+          state.layers[i].hex = e.target.value;
+          buildAndRenderSvg();
+          e.target.parentElement.style.background = e.target.value;
+          e.target.parentElement.nextElementSibling.firstElementChild.textContent = e.target.value.toUpperCase();
+        });
+      });
+      list.querySelectorAll('.layer-toggle').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          pushUndo();
+          const i = Number(e.currentTarget.dataset.idx);
+          state.layers[i].visible = !state.layers[i].visible;
+          buildAndRenderSvg();
+          renderLayersAndCmyk();
+        });
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // View mode, BG, Zoom, Split Slider
+    function applyView(mode) {
+      state.viewMode = mode;
+      document.querySelectorAll('.view-btn').forEach((b) => {
+        const a = b.dataset.view === mode;
+        b.className = `view-btn px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1 ${a ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-600 hover:text-zinc-900'}`;
+      });
+      $('singleStage').classList.toggle('hidden', mode === 'side');
+      $('sideStage').classList.toggle('hidden', mode !== 'side');
+      const vc = $('vectorClip'), h = $('splitHandle'), lr = $('labelRaster'), lv = $('labelVector');
+      if (mode === 'split') { vc.style.clipPath = `inset(0 0 0 ${state.splitPos}%)`; h.classList.remove('hidden'); lr.classList.remove('hidden'); lv.classList.remove('hidden'); lv.textContent = 'SMART Vector'; }
+      else if (mode === 'vector' || mode === 'wireframe') { vc.style.clipPath = 'inset(0 0 0 0)'; h.classList.add('hidden'); lr.classList.add('hidden'); lv.classList.remove('hidden'); lv.textContent = mode === 'wireframe' ? 'Outline & Nodes' : 'SMART Vector'; }
+      else if (mode === 'raster') { vc.style.clipPath = 'inset(0 0 0 100%)'; h.classList.add('hidden'); lr.classList.remove('hidden'); lv.classList.add('hidden'); }
+      buildAndRenderSvg();
+    }
+
+    // Enhancer page
+    function renderEnhancerView() {
+      if (!state.sourceImage) return;
+      const base = resampleSourceCanvas(state.sourceImage, 960, state.rotation, 'auto');
+      const enh = applyRestoration(base, 'maximum');
+      const oc = $('enhOrigCanvas'), ec = $('enhOutCanvas');
+      oc.width = base.width; oc.height = base.height; oc.getContext('2d').drawImage(base, 0, 0);
+      ec.width = enh.width; ec.height = enh.height; ec.getContext('2d').drawImage(enh, 0, 0);
+      state.enhancedCanvas = enh;
+    }
+
+    // Background remover page
+    function renderBgRemover() {
+      if (!state.sourceImage) return;
+      const tol = Number($('bgTolRange').value);
+      $('bgTolVal').textContent = String(tol);
+      const base = resampleSourceCanvas(state.sourceImage, 520, state.rotation);
+      const ctx = base.getContext('2d');
+      const img = ctx.getImageData(0, 0, base.width, base.height);
+      const d = img.data;
+      const bgR = d[0], bgG = d[1], bgB = d[2];
+      for (let i = 0; i < d.length; i += 4) {
+        const dist = Math.hypot(d[i] - bgR, d[i + 1] - bgG, d[i + 2] - bgB);
+        if (dist < tol) d[i + 3] = 0;
+      }
+      ctx.putImageData(img, 0, 0);
+      const out = $('bgOutCanvas');
+      out.width = base.width; out.height = base.height; out.getContext('2d').drawImage(base, 0, 0);
+      state.bgCanvas = base;
+    }
+
+    // Pricing
+    const PLANS = [
+      { name: 'Free', inr: '₹0', usd: '$0', desc: '10 vectors / month • 5 MB upload', features: ['Standard tracing', 'SVG & PNG export', 'Before/After editor'] },
+      { name: 'Basic', inr: '₹499/mo', usd: '$9/mo', desc: '150 vectors / month • 15 MB upload', features: ['High-quality restoration', 'SVG, EPS & PNG 300 DPI', 'Batch up to 5 files'] },
+      { name: 'Professional', inr: '₹1,499/mo', usd: '$24/mo', desc: '1,000 vectors / month • 25 MB upload', popular: true, features: ['Ultra AI restoration', 'SVG, EPS, DXF, PDF & 600 DPI', 'Die-cut & white-ink layers'] },
+      { name: 'Business', inr: '₹3,999/mo', usd: '$59/mo', desc: 'Unlimited vectors • Priority GPU', features: ['Maximum detail recovery', 'CorelDRAW & plotter ready', 'API access & team seats'] }
+    ];
+    function renderPricing() {
+      const grid = $('pricingGrid');
+      grid.innerHTML = '';
+      PLANS.forEach((p) => {
+        const card = document.createElement('div');
+        card.className = `rounded-2xl p-6 bg-white border ${p.popular ? 'border-[#881337] ring-2 ring-[#881337]/15 shadow-md' : 'border-zinc-200 shadow-sm'} flex flex-col`;
+        card.innerHTML = `
+          ${p.popular ? '<span class="self-start px-2.5 py-0.5 rounded-full bg-maroon-soft text-maroon text-[10px] font-bold uppercase mb-2">Most Popular</span>' : ''}
+          <h3 class="text-lg font-extrabold text-zinc-900">${p.name}</h3>
+          <div class="text-3xl font-black text-zinc-900 mt-2">${state.currency === 'INR' ? p.inr : p.usd}</div>
+          <p class="text-xs text-zinc-500 mt-1 mb-4">${p.desc}</p>
+          <ul class="space-y-2 text-xs text-zinc-700 flex-1 mb-5">${p.features.map((f) => `<li class="flex items-center gap-1.5"><span class="text-maroon font-bold">✓</span>${f}</li>`).join('')}</ul>
+          <button type="button" class="plan-cta w-full py-2.5 rounded-xl text-xs font-bold ${p.popular ? 'btn-maroon' : 'bg-zinc-900 hover:bg-zinc-800 text-white'}">Choose ${p.name}</button>
+        `;
+        card.querySelector('.plan-cta').addEventListener('click', () => {
+          showToast(`${p.name} plan (${state.currency}) selected — Razorpay/Stripe keys are configured in the backend package.`);
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function renderHistory() {
+      const tb = $('historyTableBody');
+      tb.innerHTML = '';
+      if (!state.history.length) {
+        tb.innerHTML = '<tr><td colspan="5" class="px-4 py-6 text-center text-zinc-400">No conversions yet.</td></tr>';
+        return;
+      }
+      state.history.forEach((h) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td class="px-4 py-2.5 font-semibold text-zinc-900">${h.name}</td><td class="px-4 py-2.5">${h.mode}</td><td class="px-4 py-2.5 tabular-nums">${h.paths}</td><td class="px-4 py-2.5 text-emerald-700 font-semibold">${h.size}</td><td class="px-4 py-2.5 text-zinc-500">${h.time}</td>`;
+        tb.appendChild(tr);
+      });
+    }
+
+    // Exports
+    function triggerDownload(blob, name) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    function slug() { return (state.sourceName || 'smart-design').toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'smart-design'; }
+
+    function exportEps() {
+      const w = state.traceWidth || 200, h = state.traceHeight || 200;
+      let eps = `%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 ${w} ${h}\n%%Creator: SMART DESIGN\n%%EndComments\n`;
+      for (const l of state.layers) {
+        if (!l.visible) continue;
+        const r = (parseInt(l.hex.slice(1,3),16)/255).toFixed(3);
+        const g = (parseInt(l.hex.slice(3,5),16)/255).toFixed(3);
+        const b = (parseInt(l.hex.slice(5,7),16)/255).toFixed(3);
+        eps += `${r} ${g} ${b} setrgbcolor\nnewpath\n`;
+        for (const p of l.paths) {
+          eps += `${p.pts[0][0].toFixed(2)} ${(h - p.pts[0][1]).toFixed(2)} moveto\n`;
+          for (let i = 1; i < p.pts.length; i++) eps += `${p.pts[i][0].toFixed(2)} ${(h - p.pts[i][1]).toFixed(2)} lineto\n`;
+          eps += `closepath\n`;
+        }
+        eps += `eofill\n`;
+      }
+      eps += `%%EOF\n`;
+      triggerDownload(new Blob([eps], { type: 'application/postscript' }), `${slug()}.eps`);
+      showToast('Exported EPS vector file!');
+    }
+
+    function exportDxf() {
+      const h = state.traceHeight || 200;
+      let dxf = `0\nSECTION\n2\nENTITIES\n`;
+      for (const l of state.layers) {
+        if (!l.visible) continue;
+        for (const p of l.paths) {
+          dxf += `0\nLWPOLYLINE\n8\n0\n90\n${p.pts.length}\n70\n1\n`;
+          for (const [x, y] of p.pts) dxf += `10\n${x.toFixed(2)}\n20\n${(h - y).toFixed(2)}\n`;
+        }
+      }
+      dxf += `0\nENDSEC\n0\nEOF\n`;
+      triggerDownload(new Blob([dxf], { type: 'application/dxf' }), `${slug()}.dxf`);
+      showToast('Exported plotter-ready DXF file!');
+    }
+
+    function exportPng() {
+      const sc = Number(state.options.dpiScale || 3);
+      const w = Math.min(3200, (state.sourceWidth || state.traceWidth) * sc);
+      const h = Math.min(3200, (state.sourceHeight || state.traceHeight) * sc);
+      const img = new Image();
+      const url = URL.createObjectURL(new Blob([state.svgString], { type: 'image/svg+xml;charset=utf-8' }));
+      img.onload = () => {
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        c.toBlob((blob) => { if (blob) { triggerDownload(blob, `${slug()}-${w}x${h}.png`); showToast(`Exported PNG (${w}×${h}px)`); } URL.revokeObjectURL(url); }, 'image/png');
+      };
+      img.src = url;
+    }
+
+    function copyText(txt) {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => showToast('SVG copied!')).catch(() => fallbackCopy(txt));
+      else fallbackCopy(txt);
+    }
+    function fallbackCopy(txt) {
+      const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast('SVG copied!'); } catch { showToast('Copy from code modal.'); }
+      document.body.removeChild(ta);
+    }
+
+    function bindEvents() {
+      document.querySelectorAll('.nav-link').forEach((btn) => btn.addEventListener('click', () => showPage(btn.dataset.page)));
+      document.querySelectorAll('[data-info]').forEach((btn) => btn.addEventListener('click', () => {
+        const info = INFO_PAGES[btn.dataset.info];
+        if (!info) return;
+        $('infoTitle').textContent = info.title;
+        $('infoBody').innerHTML = info.html;
+        showPage('info');
+      }));
+      $('mobileMenuBtn').addEventListener('click', () => $('mobileMenu').classList.toggle('hidden'));
+
+      const openFile = () => $('fileInput').click();
+      ['topUploadBtn', 'heroUploadBtn', 'enhUploadBtn', 'bgUploadBtn'].forEach((id) => $(id).addEventListener('click', openFile));
+      $('dropzoneBtn').addEventListener('click', (e) => { e.stopPropagation(); openFile(); });
+      $('heroDropzone').addEventListener('click', openFile);
+      $('fileInput').addEventListener('change', (e) => { if (e.target.files[0]) { loadImageFile(e.target.files[0]); e.target.value = ''; } });
+
+      ['heroDropzone', 'canvasViewport'].forEach((id) => {
+        const el = $(id);
+        el.addEventListener('dragover', (e) => { e.preventDefault(); id === 'heroDropzone' ? el.classList.add('drop-active') : $('studioDropHint').classList.remove('hidden'); });
+        el.addEventListener('dragleave', () => { el.classList.remove('drop-active'); $('studioDropHint').classList.add('hidden'); });
+        el.addEventListener('drop', (e) => { e.preventDefault(); el.classList.remove('drop-active'); $('studioDropHint').classList.add('hidden'); if (e.dataTransfer.files[0]) loadImageFile(e.dataTransfer.files[0]); });
+      });
+
+      window.addEventListener('paste', (e) => {
+        for (const item of (e.clipboardData?.items || [])) {
+          if (item.type.startsWith('image/')) { loadImageFile(item.getAsFile()); break; }
+        }
+      });
+
+      // Tabs inside studio inspector
+      document.querySelectorAll('.panel-tab').forEach((tab) => tab.addEventListener('click', () => {
+        const target = tab.dataset.tab;
+        document.querySelectorAll('.panel-tab').forEach((t) => {
+          const act = t.dataset.tab === target;
+          t.className = `panel-tab py-2.5 text-xs font-bold ${act ? 'text-maroon border-b-2 border-[#881337] bg-rose-50/40' : 'text-zinc-500 hover:text-zinc-900'}`;
+        });
+        ['trace', 'layers', 'print'].forEach((name) => $(`tab-${name}`).classList.toggle('hidden', name !== target));
+      }));
+
+      // View / BG / Zoom
+      document.querySelectorAll('.view-btn').forEach((b) => b.addEventListener('click', () => applyView(b.dataset.view)));
+      document.querySelectorAll('.bg-btn').forEach((b) => b.addEventListener('click', () => {
+        const vp = $('canvasViewport');
+        vp.classList.remove('bg-checker', 'bg-checker-dark', 'bg-white', 'bg-zinc-900');
+        vp.classList.add(b.dataset.bg === 'white' ? 'bg-white' : b.dataset.bg === 'dark' ? 'bg-zinc-900' : `bg-${b.dataset.bg}`);
+      }));
+      const setZoom = (z) => { state.zoom = Math.max(0.4, Math.min(4, z)); $('zoomLabel').textContent = `${Math.round(state.zoom * 100)}%`; $('singleStage').style.transform = `scale(${state.zoom})`; $('sideStage').style.transform = `scale(${state.zoom})`; };
+      $('zoomInBtn').addEventListener('click', () => setZoom(state.zoom + 0.25));
+      $('zoomOutBtn').addEventListener('click', () => setZoom(state.zoom - 0.25));
+      $('zoomResetBtn').addEventListener('click', () => setZoom(1));
+      $('rotateBtn').addEventListener('click', () => { state.rotation = (state.rotation + 90) % 360; resampleAndTrace(); });
+
+      // Undo/Redo
+      $('undoBtn').addEventListener('click', () => {
+        if (!state.undoStack.length) return;
+        state.redoStack.push(JSON.stringify({ layers: state.layers.map((l) => ({ hex: l.hex, visible: l.visible })) }));
+        const prev = JSON.parse(state.undoStack.pop());
+        prev.layers.forEach((p, i) => { if (state.layers[i]) { state.layers[i].hex = p.hex; state.layers[i].visible = p.visible; } });
+        $('undoBtn').disabled = !state.undoStack.length;
+        $('redoBtn').disabled = false;
+        buildAndRenderSvg(); renderLayersAndCmyk();
+      });
+      $('redoBtn').addEventListener('click', () => {
+        if (!state.redoStack.length) return;
+        state.undoStack.push(JSON.stringify({ layers: state.layers.map((l) => ({ hex: l.hex, visible: l.visible })) }));
+        const nxt = JSON.parse(state.redoStack.pop());
+        nxt.layers.forEach((p, i) => { if (state.layers[i]) { state.layers[i].hex = p.hex; state.layers[i].visible = p.visible; } });
+        $('redoBtn').disabled = !state.redoStack.length;
+        $('undoBtn').disabled = false;
+        buildAndRenderSvg(); renderLayersAndCmyk();
+      });
+
+      // Split drag
+      let dragging = false;
+      $('splitHandle').addEventListener('pointerdown', (e) => { dragging = true; $('splitHandle').setPointerCapture(e.pointerId); });
+      window.addEventListener('pointermove', (e) => {
+        if (!dragging || state.viewMode !== 'split') return;
+        const r = $('singleStage').getBoundingClientRect();
+        const pct = Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100));
+        state.splitPos = pct;
+        $('vectorClip').style.clipPath = `inset(0 0 0 ${pct}%)`;
+        $('splitHandle').style.left = `${pct}%`;
+      });
+      window.addEventListener('pointerup', () => { dragging = false; });
+
+      // Controls
+      const sched = () => {
+        if (state.traceDebounceId) clearTimeout(state.traceDebounceId);
+        state.traceDebounceId = setTimeout(resampleAndTrace, 160);
+      };
+      $('optMode').addEventListener('change', (e) => {
+        state.options.mode = e.target.value;
+        if (e.target.value === 'limited_color') { state.options.colors = 4; $('optColors').value = 4; $('valColors').textContent = '4'; }
+        if (e.target.value === 'full_color' || e.target.value === 'photo') { state.options.colors = 16; $('optColors').value = 16; $('valColors').textContent = '16'; }
+        resampleAndTrace();
+      });
+      $('optRestoreLevel').addEventListener('change', (e) => { state.options.restoreLevel = e.target.value; resampleAndTrace(); });
+      $('optTraceRes').addEventListener('change', (e) => { state.options.traceRes = Number(e.target.value); resampleAndTrace(); });
+      $('optUpscale').addEventListener('change', (e) => { state.options.upscale = e.target.value; resampleAndTrace(); });
+      $('optUnlimitedColors').addEventListener('change', (e) => {
+        state.options.unlimitedColors = e.target.checked;
+        $('manualColorWrap').classList.toggle('opacity-50', e.target.checked);
+        $('manualColorWrap').classList.toggle('pointer-events-none', e.target.checked);
+        $('valColors').textContent = e.target.checked ? 'Auto' : String(state.options.colors);
+        resampleAndTrace();
+      });
+      $('optColors').addEventListener('input', (e) => {
+        state.options.colors = Number(e.target.value);
+        if (!state.options.unlimitedColors) $('valColors').textContent = e.target.value;
+        sched();
+      });
+      $('optDetail').addEventListener('input', (e) => { state.options.detail = Number(e.target.value); $('valDetail').textContent = `${e.target.value}%`; sched(); });
+      $('optSmooth').addEventListener('input', (e) => { state.options.smoothness = Number(e.target.value); $('valSmooth').textContent = `${e.target.value}%`; sched(); });
+      $('optCornerSmooth').addEventListener('input', (e) => { state.options.cornerSmoothness = Number(e.target.value); $('valCornerSmooth').textContent = `${e.target.value}%`; sched(); });
+      const AUTO_PROFILES = {
+        standard: { traceRes: 750,  upscale: 'auto', restoreLevel: 'standard', colors: 6,  detail: 75,  smoothness: 80, cornerSmoothness: 40, minArea: 3 },
+        high:     { traceRes: 1024, upscale: 'auto', restoreLevel: 'high',     colors: 8,  detail: 85,  smoothness: 85, cornerSmoothness: 35, minArea: 2 },
+        ultra:    { traceRes: 1400, upscale: 'auto', restoreLevel: 'ultra',    colors: 12, detail: 95,  smoothness: 80, cornerSmoothness: 30, minArea: 1 },
+        maximum:  { traceRes: 1400, upscale: 'auto', restoreLevel: 'maximum',  colors: 18, detail: 100, smoothness: 55, cornerSmoothness: 18, minArea: 1 }
+      };
+
+      function applyAutoQualityProfile(profileKey, notify = true) {
+        const p = AUTO_PROFILES[profileKey] || AUTO_PROFILES.ultra;
+        state.options.autoQuality = profileKey;
+        const isMono = ['black_and_white', 'line_art', 'sketch'].includes(state.options.mode);
+        Object.assign(state.options, p, isMono ? { colors: 2 } : {});
+        $('optAutoQuality').value = profileKey;
+        $('optTraceRes').value = String(state.options.traceRes);
+        $('optUpscale').value = state.options.upscale;
+        $('optRestoreLevel').value = state.options.restoreLevel;
+        $('optColors').value = String(state.options.colors); $('valColors').textContent = String(state.options.colors);
+        $('optDetail').value = String(state.options.detail); $('valDetail').textContent = `${state.options.detail}%`;
+        $('optSmooth').value = String(state.options.smoothness); $('valSmooth').textContent = `${state.options.smoothness}%`;
+        $('optCornerSmooth').value = String(state.options.cornerSmoothness); $('valCornerSmooth').textContent = `${state.options.cornerSmoothness}%`;
+        $('optNoise').value = String(state.options.minArea); $('valNoise').textContent = `${state.options.minArea} px`;
+        resampleAndTrace();
+        if (notify) {
+          const labels = { standard: 'Standard', high: 'High Quality', ultra: 'Ultra Quality', maximum: 'Maximum Detail' };
+          showToast(`Auto Trace applied: ${labels[profileKey] || profileKey} (all settings updated)`);
+        }
+      }
+
+      $('optAutoQuality').addEventListener('change', (e) => applyAutoQualityProfile(e.target.value, true));
+      $('autoTraceBtn').addEventListener('click', () => applyAutoQualityProfile($('optAutoQuality').value, true));
+
+      $('resetSettingsBtn').addEventListener('click', () => {
+        state.rotation = 0;
+        state.options = {
+          autoQuality: 'ultra',
+          mode: 'logo',
+          restoreLevel: 'ultra',
+          traceRes: 1400,
+          upscale: 'auto',
+          colors: 12,
+          detail: 95,
+          smoothness: 80,
+          cornerSmoothness: 30,
+          minArea: 1,
+          removeBg: false,
+          showNodes: true,
+          dieCut: false,
+          dieOffset: 4,
+          whiteInk: false,
+          dpiScale: 3
+        };
+        $('optAutoQuality').value = 'ultra';
+        $('optMode').value = 'logo';
+        $('optRestoreLevel').value = 'ultra';
+        $('optTraceRes').value = '1400';
+        $('optUpscale').value = 'auto';
+        $('optColors').value = '12'; $('valColors').textContent = '12';
+        $('optDetail').value = '95'; $('valDetail').textContent = '95%';
+        $('optSmooth').value = '80'; $('valSmooth').textContent = '80%';
+        $('optCornerSmooth').value = '30'; $('valCornerSmooth').textContent = '30%';
+        $('optNoise').value = '1'; $('valNoise').textContent = '1 px';
+        $('optRemoveBg').checked = false;
+        $('optShowNodes').checked = true;
+        $('optDieCut').checked = false;
+        $('optDieOffset').value = '4'; $('valDieOffset').textContent = '4 px';
+        $('optWhiteInk').checked = false;
+        $('optDpi').value = '3';
+        state.undoStack = [];
+        state.redoStack = [];
+        $('undoBtn').disabled = true;
+        $('redoBtn').disabled = true;
+        setZoom(1);
+        resampleAndTrace();
+        showToast('All settings reset to defaults!');
+      });
+
+      $('corelSmoothBtn').addEventListener('click', () => {
+        state.options.traceRes = 1024;
+        state.options.upscale = 'auto';
+        state.options.restoreLevel = 'ultra';
+        $('optUpscale').value = 'auto';
+        state.options.detail = 70;
+        state.options.smoothness = 95;
+        state.options.cornerSmoothness = 40;
+        state.options.minArea = 3;
+        $('optTraceRes').value = '1024';
+        $('optRestoreLevel').value = 'standard';
+        $('optDetail').value = '70'; $('valDetail').textContent = '70%';
+        $('optSmooth').value = '95'; $('valSmooth').textContent = '95%';
+        $('optCornerSmooth').value = '40'; $('valCornerSmooth').textContent = '40%';
+        $('optNoise').value = '3'; $('valNoise').textContent = '3 px';
+        resampleAndTrace();
+        showToast('Applied CorelDRAW-Style Ultra Smooth preset!');
+      });
+      $('optNoise').addEventListener('input', (e) => { state.options.minArea = Number(e.target.value); $('valNoise').textContent = `${e.target.value} px`; sched(); });
+      $('optRemoveBg').addEventListener('change', (e) => { state.options.removeBg = e.target.checked; resampleAndTrace(); });
+      $('optShowNodes').addEventListener('change', (e) => { state.options.showNodes = e.target.checked; if (state.viewMode === 'wireframe') buildAndRenderSvg(); });
+      $('optDieCut').addEventListener('change', (e) => { state.options.dieCut = e.target.checked; buildAndRenderSvg(); });
+      $('optDieOffset').addEventListener('input', (e) => { state.options.dieOffset = Number(e.target.value); $('valDieOffset').textContent = `${e.target.value} px`; buildAndRenderSvg(); });
+      $('optWhiteInk').addEventListener('change', (e) => { state.options.whiteInk = e.target.checked; buildAndRenderSvg(); });
+      $('optDpi').addEventListener('change', (e) => { state.options.dpiScale = Number(e.target.value); });
+      $('deleteHiddenBtn').addEventListener('click', () => { pushUndo(); state.layers = state.layers.filter((l) => l.visible); buildAndRenderSvg(); renderLayersAndCmyk(); showToast('Hidden layers removed.'); });
+
+      // Exports & Modal
+      $('downloadSvgBtn').addEventListener('click', () => { triggerDownload(new Blob([state.svgString], { type: 'image/svg+xml;charset=utf-8' }), `${slug()}.svg`); showToast('SVG downloaded!'); });
+      $('downloadEpsBtn').addEventListener('click', exportEps);
+      $('downloadDxfBtn').addEventListener('click', exportDxf);
+      $('downloadPngBtn').addEventListener('click', exportPng);
+      $('copySvgBtn').addEventListener('click', () => {
+        $('svgCodeOutput').textContent = state.svgString;
+        $('modalMeta').textContent = `${state.totalPaths} paths • ${state.totalNodes} nodes • ${formatBytes(state.svgBytes)}`;
+        $('codeModal').classList.remove('hidden');
+      });
+      $('closeCodeModal').addEventListener('click', () => $('codeModal').classList.add('hidden'));
+      $('modalCopyBtn').addEventListener('click', () => copyText(state.svgString));
+      $('modalDownloadBtn').addEventListener('click', () => { triggerDownload(new Blob([state.svgString], { type: 'image/svg+xml;charset=utf-8' }), `${slug()}.svg`); showToast('SVG downloaded!'); });
+
+      // Enhancer & BG Remover buttons
+      $('enhSendToStudioBtn').addEventListener('click', () => showPage('studio'));
+      $('enhDownloadBtn').addEventListener('click', () => state.enhancedCanvas?.toBlob((b) => b && triggerDownload(b, `${slug()}-enhanced.png`), 'image/png'));
+      $('bgTolRange').addEventListener('input', renderBgRemover);
+      $('bgDownloadBtn').addEventListener('click', () => state.bgCanvas?.toBlob((b) => b && triggerDownload(b, `${slug()}-nobg.png`), 'image/png'));
+      $('bgTraceBtn').addEventListener('click', () => { state.options.removeBg = true; $('optRemoveBg').checked = true; showPage('studio'); resampleAndTrace(); });
+
+      // Batch vectorizer
+      $('batchPickBtn').addEventListener('click', () => $('batchFileInput').click());
+      $('batchFileInput').addEventListener('change', (e) => {
+        Array.from(e.target.files || []).forEach((f) => state.batchQueue.push({ file: f, status: 'Queued', svg: '' }));
+        renderBatchList();
+      });
+      $('batchRunBtn').addEventListener('click', async () => {
+        for (const item of state.batchQueue) {
+          if (item.svg) continue;
+          item.status = 'Processing...'; renderBatchList();
+          await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              const img = new Image();
+              img.onload = () => {
+                const c = resampleSourceCanvas(img, 600, 0);
+                const id = c.getContext('2d').getImageData(0, 0, c.width, c.height);
+                const { palette, labels } = quantizeImage(id, c.width, c.height, 24, false, true);
+                let paths = '';
+                for (let ci = 0; ci < palette.length; ci++) {
+                  const loops = traceContours(labels, c.width, c.height, ci, 2);
+                  if (!loops.length) continue;
+                  const d = loops.map((l) => loopToPath(simplifyLoop(l, 0.5), 0.5)).join(' ');
+                  if (d) paths += `<path d="${d}" fill="${palette[ci]}" fill-rule="evenodd"/>`;
+                }
+                item.svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${c.width} ${c.height}">${paths}</svg>`;
+                item.status = 'Done'; renderBatchList(); resolve();
+              };
+              img.src = ev.target.result;
+            };
+            reader.readAsDataURL(item.file);
+          });
+        }
+        showToast('Batch queue complete!');
+      });
+
+      // Pricing currency toggle
+      document.querySelectorAll('.cur-btn').forEach((b) => b.addEventListener('click', () => {
+        state.currency = b.dataset.cur;
+        document.querySelectorAll('.cur-btn').forEach((x) => {
+          const act = x.dataset.cur === state.currency;
+          x.className = `cur-btn px-4 py-1.5 rounded-lg text-xs font-bold ${act ? 'btn-maroon' : 'text-zinc-600'}`;
+        });
+        renderPricing();
+      }));
+
+      // Demo account profile
+      $('accSaveBtn').addEventListener('click', () => {
+        const email = $('accEmail').value.trim(), name = $('accName').value.trim() || 'Designer';
+        if (!email) { showToast('Enter an email address.'); return; }
+        state.user = { email, name };
+        $('navAccountLabel').textContent = name;
+        $('accStatus').textContent = `Signed in as ${name} (${email})`;
+        showToast('Profile saved for this session.');
+      });
+    }
+
+    function renderBatchList() {
+      const box = $('batchList');
+      if (!state.batchQueue.length) return;
+      box.innerHTML = '<div class="divide-y divide-zinc-200 text-left"></div>';
+      const inner = box.firstElementChild;
+      state.batchQueue.forEach((item) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between py-3 px-2 text-xs';
+        row.innerHTML = `<span class="font-semibold text-zinc-900 truncate">${item.file.name}</span><div class="flex items-center gap-3"><span class="${item.status === 'Done' ? 'text-emerald-700 font-bold' : 'text-zinc-500'}">${item.status}</span>${item.svg ? '<button class="dl px-3 py-1 rounded btn-maroon font-bold">Download SVG</button>' : ''}</div>`;
+        if (item.svg) row.querySelector('.dl').addEventListener('click', () => triggerDownload(new Blob([item.svg], { type: 'image/svg+xml' }), `${item.file.name.replace(/\.[^/.]+$/, '')}.svg`));
+        inner.appendChild(row);
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+      renderHeroSamples();
+      renderPricing();
+      bindEvents();
+      applyView('split');
+      loadSample(SAMPLES[0], false);
+    });
+  </script>
+</body>
+</html>
